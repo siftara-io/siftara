@@ -2,8 +2,8 @@
 
 Short records of choices that would be costly to reverse. To change one, add a new record that replaces it.
 
-| # | Decision | Status |
-| --- | --- | --- |
-| [0001](0001-baileys-without-openclaw.md) | Use Baileys directly, without OpenClaw | Accepted |
-| [0002](0002-local-model-only.md) | Classify with a local model only | Accepted |
-| [0003](0003-read-only-gateway.md) | Hide WhatsApp behind a gateway that cannot send | Accepted |
+| #                                        | Decision                                        | Status   |
+| ---------------------------------------- | ----------------------------------------------- | -------- |
+| [0001](0001-baileys-without-openclaw.md) | Use Baileys directly, without OpenClaw          | Accepted |
+| [0002](0002-local-model-only.md)         | Classify with a local model only                | Accepted |
+| [0003](0003-read-only-gateway.md)        | Hide WhatsApp behind a gateway that cannot send | Accepted |

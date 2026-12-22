@@ -1,6 +1,6 @@
 # 4. The inbox
 
-The inbox is a web page that opens only on your computer. It answers one question: *is there anything I need to deal with?*
+The inbox is a web page that opens only on your computer. It answers one question: _is there anything I need to deal with?_
 
 ```text
 Smart Inbox                          Sorted at 19:00
@@ -17,7 +17,7 @@ Why: a job that matches your preferences
 > 78 low-priority messages
 ```
 
-*The messages are invented.*
+_The messages are invented._
 
 ## What you can do
 

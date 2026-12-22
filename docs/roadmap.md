@@ -17,13 +17,13 @@ One user, one WhatsApp account, one computer. Text messages and media captions f
 
 ## Milestones
 
-| Milestone | Done when |
-| --- | --- |
-| **M1 Foundations** | The project builds, tests and runs in CI, with storage and shared types in place. |
-| **M2 Capture** | A secondary account's messages are stored for several days and stay unread on the phone. |
-| **M3 Classification** | Scheduled runs sort messages locally and meet the accuracy targets below. |
-| **M4 Inbox** | The dashboard shows results, accepts corrections and marks approved messages as read. |
-| **M5 Hardening** | Security checks pass and a week-long trial on the secondary account succeeds. |
+| Milestone             | Done when                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| **M1 Foundations**    | The project builds, tests and runs in CI, with storage and shared types in place.        |
+| **M2 Capture**        | A secondary account's messages are stored for several days and stay unread on the phone. |
+| **M3 Classification** | Scheduled runs sort messages locally and meet the accuracy targets below.                |
+| **M4 Inbox**          | The dashboard shows results, accepts corrections and marks approved messages as read.    |
+| **M5 Hardening**      | Security checks pass and a week-long trial on the secondary account succeeds.            |
 
 Work is tracked in GitHub issues; this page describes intent, not progress.
 

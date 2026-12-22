@@ -11,14 +11,14 @@ erDiagram
   MESSAGE ||--o{ READ_REQUEST : "approved by you"
 ```
 
-| Stored | Why |
-| --- | --- |
-| Chats | Names, and whether you always want or ignore them |
-| Messages | Sender, time, text, and whether they are read |
-| Runs | When sorting ran, with which model, and any errors |
-| Labels | The result, reason and confidence for each message |
-| Corrections | What you changed, to improve later runs |
-| Read requests | What you approved, and whether it worked |
+| Stored        | Why                                                |
+| ------------- | -------------------------------------------------- |
+| Chats         | Names, and whether you always want or ignore them  |
+| Messages      | Sender, time, text, and whether they are read      |
+| Runs          | When sorting ran, with which model, and any errors |
+| Labels        | The result, reason and confidence for each message |
+| Corrections   | What you changed, to improve later runs            |
+| Read requests | What you approved, and whether it worked           |
 
 The WhatsApp session is stored separately and encrypted, because it gives access to the account itself.
 
