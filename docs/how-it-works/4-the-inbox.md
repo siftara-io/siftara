@@ -1,0 +1,32 @@
+# 4. The inbox
+
+The inbox is a web page that opens only on your computer. It answers one question: *is there anything I need to deal with?*
+
+```text
+Smart Inbox                          Sorted at 19:00
+86 new     3 relevant     5 uncertain     78 low priority
+
+Family Group                                   18:42
+Family meeting on Sunday at 2 PM.
+Why: a family event with a date
+
+Tech Jobs Uganda                               16:15
+Senior Software Engineer, remote, open to African applicants.
+Why: a job that matches your preferences
+
+> 78 low-priority messages
+```
+
+*The messages are invented.*
+
+## What you can do
+
+- Read relevant and uncertain messages, with the reason for each.
+- Open the low-priority list to check nothing was missed.
+- Correct a label. Later runs take corrections into account.
+- Describe what matters to you, and set a chat to **always relevant** or **ignored**.
+- Mark messages as read.
+
+The page also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
+
+Next: [Marking as read](5-marking-as-read.md)

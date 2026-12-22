@@ -1,0 +1,10 @@
+# Contributing
+
+1. Start from an issue. If the change has no issue, open one first.
+2. Write tests for the expected behaviour before the change itself.
+3. Make sure formatting, linting, type checks, tests and the build all pass.
+4. Open a pull request with a single commit and a short, plain-English explanation of what changed and why. Mention the issue it closes.
+
+Changes to the WhatsApp gateway, session storage or the classifier prompt need a check against [What Siftara may do](docs/security/permissions.md) and [Risks and protections](docs/security/risks.md).
+
+**Never include real messages, names, phone numbers or session files** in code, tests, issues, screenshots or logs. Invent examples instead.

@@ -1,0 +1,42 @@
+# How Siftara works
+
+Start here. Each page answers one question and takes a couple of minutes to read. This is the planned MVP design; nothing is built yet.
+
+```mermaid
+flowchart LR
+  WA[WhatsApp] --> C[Collect]
+  C --> DB[(Local database)]
+  DB --> S[Sort<br/>3 times a day]
+  S --> DB
+  DB --> I[Inbox in your browser]
+  I -.->|only what you approve| R[Mark as read]
+  R -.-> WA
+```
+
+Everything except WhatsApp itself runs on your computer.
+
+## Follow a message through the system
+
+1. [Connecting WhatsApp](how-it-works/1-connecting-whatsapp.md): how your account is linked
+2. [Collecting messages](how-it-works/2-collecting-messages.md): how messages arrive and stay unread
+3. [Sorting messages](how-it-works/3-sorting-messages.md): how the AI decides what matters
+4. [The inbox](how-it-works/4-the-inbox.md): what you see and can do
+5. [Marking as read](how-it-works/5-marking-as-read.md): the one action Siftara takes on your account
+
+## Infrastructure
+
+- [What runs where](infrastructure/what-runs-where.md): programs, ports and files
+- [Code layout](infrastructure/code-layout.md): how the project is divided
+- [Data storage](infrastructure/data-storage.md): what is saved and for how long
+- [Schedule and recovery](infrastructure/schedule-and-recovery.md): what happens when something fails
+- [Development and releases](infrastructure/development.md): from an issue to a working update
+
+## Security
+
+- [What Siftara may do](security/permissions.md)
+- [Risks and protections](security/risks.md)
+
+## Planning
+
+- [MVP scope and roadmap](roadmap.md)
+- [Decisions and why we made them](decisions/README.md)
