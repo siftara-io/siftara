@@ -18,6 +18,6 @@ GitHub Actions runs formatting, linting, type checks, tests and the build on eve
 
 ## Releases
 
-For the MVP, updating means pulling the latest `main` and restarting. There is nothing to deploy. Database changes are applied automatically at startup.
+For the MVP, updating means pulling the latest `main` and restarting. Once the installer exists, it means replacing the app in Applications; your data is kept separately. Database changes are applied automatically at startup.
 
 See [Contributing](../../CONTRIBUTING.md) for the working rules.

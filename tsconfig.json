@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024"], "types": ["node"] },
-  "include": ["apps/server/src", "packages/*/src", "vitest.config.ts"]
+  "include": ["packages/*/src", "vitest.config.ts"]
 }

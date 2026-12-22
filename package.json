@@ -7,14 +7,14 @@
     "node": ">=24.13.1 <25"
   },
   "scripts": {
-    "start": "pnpm --filter @siftara/server start",
-    "dev:web": "pnpm --filter @siftara/web dev",
+    "dev": "pnpm --filter @siftara/desktop dev",
+    "start": "pnpm build && pnpm --filter @siftara/desktop start",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/tsconfig.json",
     "test": "vitest run",
-    "build": "pnpm --filter @siftara/web build",
+    "build": "pnpm --filter @siftara/desktop build",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {

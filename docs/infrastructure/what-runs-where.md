@@ -1,34 +1,38 @@
 # What runs where
 
-The MVP has no cloud servers. It runs on one computer and talks to WhatsApp.
+There are no cloud servers. Siftara is a Mac app that talks to WhatsApp and to an AI model on the same computer.
 
 ```mermaid
 flowchart TB
-  subgraph PC[Your computer]
-    B[Browser<br/>inbox page]
-    S[Siftara server]
+  subgraph PC[Your Mac]
+    subgraph APP[Siftara app]
+      W[Window<br/>the inbox]
+      E[Engine<br/>collects and sorts]
+      W <--> E
+    end
     O[Ollama<br/>AI model]
     D[(Database)]
     K[macOS Keychain<br/>encryption key]
-    B <--> S
-    S <--> O
-    S <--> D
-    S --- K
+    E <--> O
+    E <--> D
+    E --- K
   end
-  S <-->|internet| W[WhatsApp]
+  E <-->|internet| WA[WhatsApp]
 ```
 
-| Part           | Job                                                       | Reachable from     |
-| -------------- | --------------------------------------------------------- | ------------------ |
-| Siftara server | Connects to WhatsApp, runs the schedule, serves the inbox | This computer only |
-| Ollama         | Runs the AI model                                         | This computer only |
-| Database       | A SQLite file; no separate database program               | The server         |
-| Keychain       | Holds the key that unlocks the WhatsApp session           | The server         |
+| Part     | Job                                                                          |
+| -------- | ---------------------------------------------------------------------------- |
+| Window   | Shows the inbox. It has no direct access to files, the database or WhatsApp. |
+| Engine   | Connects to WhatsApp, keeps the schedule and stores messages                 |
+| Database | A SQLite file; no separate database program                                  |
+| Keychain | Protects the key that unlocks the WhatsApp session                           |
+| Ollama   | Runs the AI model. It is a separate app, installed once.                     |
 
-The server is one Node.js program, not several services. For one user, that means one thing to start, stop and look at when something breaks.
+The window and engine talk inside the app, not over a network, so other websites and devices have nothing to connect to.
 
 ## What this means in practice
 
-- **The computer must be on and awake** to collect and sort. [Recovery](schedule-and-recovery.md) covers what happens when it is not.
-- **Memory is the main limit.** The target machine has 16 GB, and the model shares it with everything else you have open.
-- **You cannot open the inbox from your phone.** That would mean exposing private messages to a network, so it is outside the MVP.
+- **The Mac must be on and awake** to collect and sort. [Recovery](schedule-and-recovery.md) covers what happens when it is not.
+- **Closing the window does not stop Siftara.** It stays in the menu bar until you quit.
+- **Memory is the main limit.** The model shares it with everything else you have open.
+- **You cannot open the inbox from your phone.** That is outside the MVP.
