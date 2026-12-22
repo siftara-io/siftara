@@ -1,12 +1,12 @@
 # What Siftara may do
 
-| Action | Allowed? |
-| --- | --- |
-| Read and store messages | Yes |
-| Sort messages | Yes, with a model on your computer |
-| Mark messages as read | Only the ones you approve |
-| Send, reply, forward, react or delete | Never |
-| Run commands or open other apps | Never |
+| Action                                | Allowed?                           |
+| ------------------------------------- | ---------------------------------- |
+| Read and store messages               | Yes                                |
+| Sort messages                         | Yes, with a model on your computer |
+| Mark messages as read                 | Only the ones you approve          |
+| Send, reply, forward, react or delete | Never                              |
+| Run commands or open other apps       | Never                              |
 
 The code enforces these limits. They do not depend on the AI behaving well.
 

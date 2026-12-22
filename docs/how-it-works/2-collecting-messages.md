@@ -2,12 +2,12 @@
 
 While Siftara is running, new messages are saved to a database on your computer as they arrive. Nothing is analysed yet.
 
-| Content | What happens |
-| --- | --- |
-| Private and group text | Saved |
-| Photo or video with a caption | The caption is saved, with a note that there was media |
-| Voice notes, stickers, other media | Saved as a placeholder such as "voice note" |
-| Statuses and channels | Ignored |
+| Content                            | What happens                                           |
+| ---------------------------------- | ------------------------------------------------------ |
+| Private and group text             | Saved                                                  |
+| Photo or video with a caption      | The caption is saved, with a note that there was media |
+| Voice notes, stickers, other media | Saved as a placeholder such as "voice note"            |
+| Statuses and channels              | Ignored                                                |
 
 Edits and deletions update the saved copy. A message delivered twice is saved once.
 

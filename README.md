@@ -1,10 +1,10 @@
 # Siftara
 
-*Less noise. More signal.*
+_Less noise. More signal._
 
 Siftara is a private inbox that sifts your messages and shows you the few that matter. It starts with WhatsApp: messages are collected without being marked as read, sorted three times a day by an AI model running on your own computer, and shown in a dashboard where you decide what to mark as read.
 
-> **Status: planning.** There is no working software yet. The MVP is tracked in this repository's issues.
+> **Status: early development.** The project builds and runs, but does nothing useful yet. The MVP is tracked in this repository's issues.
 
 ## What the MVP does
 
@@ -26,3 +26,14 @@ Siftara uses [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial
 - [What Siftara may do](docs/security/permissions.md)
 - [MVP scope and roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)
+
+## Running the project
+
+You need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
+
+```sh
+pnpm install
+pnpm start      # the server, which only prints a start-up message for now
+pnpm dev:web    # the inbox page
+pnpm check      # every check that CI runs
+```

@@ -18,12 +18,12 @@ flowchart TB
   S <-->|internet| W[WhatsApp]
 ```
 
-| Part | Job | Reachable from |
-| --- | --- | --- |
+| Part           | Job                                                       | Reachable from     |
+| -------------- | --------------------------------------------------------- | ------------------ |
 | Siftara server | Connects to WhatsApp, runs the schedule, serves the inbox | This computer only |
-| Ollama | Runs the AI model | This computer only |
-| Database | A SQLite file; no separate database program | The server |
-| Keychain | Holds the key that unlocks the WhatsApp session | The server |
+| Ollama         | Runs the AI model                                         | This computer only |
+| Database       | A SQLite file; no separate database program               | The server         |
+| Keychain       | Holds the key that unlocks the WhatsApp session           | The server         |
 
 The server is one Node.js program, not several services. For one user, that means one thing to start, stop and look at when something breaks.
 
