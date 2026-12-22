@@ -1,6 +1,6 @@
 # 4. The inbox
 
-The inbox is a web page that opens only on your computer. It answers one question: _is there anything I need to deal with?_
+The inbox is the main window of the Siftara app. It answers one question: _is there anything I need to deal with?_
 
 ```text
 Smart Inbox                          Sorted at 19:00
@@ -27,6 +27,6 @@ _The messages are invented._
 - Describe what matters to you, and set a chat to **always relevant** or **ignored**.
 - Mark messages as read.
 
-The page also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
+The inbox also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
 
 Next: [Marking as read](5-marking-as-read.md)

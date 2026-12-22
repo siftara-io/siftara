@@ -2,16 +2,16 @@
 
 _Less noise. More signal._
 
-Siftara is a private inbox that sifts your messages and shows you the few that matter. It starts with WhatsApp: messages are collected without being marked as read, sorted three times a day by an AI model running on your own computer, and shown in a dashboard where you decide what to mark as read.
+Siftara is a private inbox that sifts your messages and shows you the few that matter. It starts with WhatsApp: messages are collected without being marked as read, sorted three times a day by an AI model running on your own computer, and shown in a Mac app where you decide what to mark as read.
 
-> **Status: early development.** The project builds and runs, but does nothing useful yet. The MVP is tracked in this repository's issues.
+> **Status: early development.** The app opens, but does nothing useful yet. The MVP is tracked in this repository's issues.
 
 ## What the MVP does
 
 - Links to a personal WhatsApp account as a linked device and collects private and group text messages.
 - Leaves messages unread, and never sends, forwards or deletes anything.
 - Sorts messages at 08:00, 13:00 and 19:00 Kampala time into **relevant**, **uncertain** and **low priority**, with a reason for each.
-- Shows the result in a local dashboard, where you can correct mistakes and mark messages as read.
+- Shows the result in a Mac app, where you can correct mistakes and mark messages as read.
 - Keeps message content on your machine. Classification uses a local model through Ollama.
 
 ## Know the risk first
@@ -29,11 +29,11 @@ Siftara uses [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial
 
 ## Running the project
 
-You need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
+There is no installer yet. To run it from source you need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
 
 ```sh
 pnpm install
-pnpm start      # the server, which only prints a start-up message for now
-pnpm dev:web    # the inbox page
+pnpm start      # build and open the app
+pnpm dev        # open the app and reload it as you edit
 pnpm check      # every check that CI runs
 ```

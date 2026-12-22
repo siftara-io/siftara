@@ -2,28 +2,28 @@
 
 ## The goal
 
-Open one page three times a day and trust that nothing important is hiding in the messages it calls low priority.
+Open one app three times a day and trust that nothing important is hiding in the messages it calls low priority.
 
 ## In scope
 
-One user, one WhatsApp account, one computer. Text messages and media captions from private and group chats. Scheduled sorting with a local model, a dashboard, corrections, and marking messages as read after approval.
+One user and one WhatsApp account, in an app that installs on any Mac. Text messages and media captions from private and group chats. Scheduled sorting with a local model, a dashboard, corrections, and marking messages as read after approval.
 
 ## Out of scope
 
 - Sending, replying, forwarding or deleting. This is a permanent rule for the WhatsApp connection, not a postponed feature.
 - Understanding images, voice notes and video. These appear as placeholders, such as "voice note", and are never silently dropped.
 - Statuses, channels and calls.
-- Other sources (email, Telegram, calendar), hosted deployment, multiple users and mobile apps.
+- Other sources (email, Telegram, calendar), sharing data between Macs, hosted deployment, multiple users, Windows and mobile apps.
 
 ## Milestones
 
-| Milestone             | Done when                                                                                |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| **M1 Foundations**    | The project builds, tests and runs in CI, with storage and shared types in place.        |
-| **M2 Capture**        | A secondary account's messages are stored for several days and stay unread on the phone. |
-| **M3 Classification** | Scheduled runs sort messages locally and meet the accuracy targets below.                |
-| **M4 Inbox**          | The dashboard shows results, accepts corrections and marks approved messages as read.    |
-| **M5 Hardening**      | Security checks pass and a week-long trial on the secondary account succeeds.            |
+| Milestone             | Done when                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| **M1 Foundations**    | The project builds, tests and runs in CI, with storage and shared types in place.         |
+| **M2 Capture**        | A secondary account's messages are stored for several days and stay unread on the phone.  |
+| **M3 Classification** | Scheduled runs sort messages locally and meet the accuracy targets below.                 |
+| **M4 Inbox**          | The installed app shows results, accepts corrections and marks approved messages as read. |
+| **M5 Hardening**      | Security checks pass and a week-long trial on the secondary account succeeds.             |
 
 Work is tracked in GitHub issues; this page describes intent, not progress.
 

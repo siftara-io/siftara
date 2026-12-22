@@ -6,15 +6,15 @@ This is the only thing Siftara changes on your WhatsApp account, and it happens 
 sequenceDiagram
   participant You
   participant Inbox
-  participant Server
+  participant Engine
   participant WhatsApp
   You->>Inbox: Mark 3 messages as read
   Inbox->>You: Confirm? Says if senders will see it
   You->>Inbox: Yes
-  Inbox->>Server: Those 3 messages
-  Server->>Server: Checks and records the request
-  Server->>WhatsApp: Mark as read
-  Server->>Inbox: Done, or failed with a retry option
+  Inbox->>Engine: Those 3 messages
+  Engine->>Engine: Checks and records the request
+  Engine->>WhatsApp: Mark as read
+  Engine->>Inbox: Done, or failed with a retry option
 ```
 
 ## Two rules

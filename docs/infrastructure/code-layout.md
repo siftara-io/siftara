@@ -5,27 +5,34 @@ One repository holds everything, divided so that each part has one job.
 ```text
 siftara/
 ├── apps/
-│   ├── server/      schedule, sorting, storage and local API
-│   └── web/         the inbox page
+│   └── desktop/     the Mac app
+│       └── src/
+│           ├── main/       opens the window and starts the engine
+│           └── renderer/   the inbox screen
 ├── packages/
 │   ├── core/        shared message types
+│   ├── engine/      schedule, sorting and storage
 │   └── whatsapp/    the WhatsApp gateway
 └── docs/            these pages
 ```
 
 ```mermaid
 flowchart LR
-  web[apps/web] --> core[packages/core]
-  server[apps/server] --> core
-  server --> whatsapp[packages/whatsapp]
+  desktop[apps/desktop] --> engine[packages/engine]
+  engine --> whatsapp[packages/whatsapp]
+  engine --> core[packages/core]
   whatsapp --> core
+  desktop --> core
 ```
 
-Arrows mean "uses". The inbox page reaches the server only through its API.
+Arrows mean "uses".
 
-**One strict boundary:** only `packages/whatsapp` may use Baileys, and an automated check enforces it. To know what Siftara can do to your account, you need to read only that package.
+## Two boundaries
 
-**Tools:** TypeScript, Node.js, pnpm workspaces, SQLite, React and Ollama.
+- **Only `packages/whatsapp` may use Baileys.** To know what Siftara can do to your account, you need to read only that package.
+- **Only `apps/desktop` may use Electron.** The engine can then be tested, or later run elsewhere, without the app.
+
+**Tools:** TypeScript, Electron, Node.js, pnpm workspaces, SQLite, React and Ollama.
 
 ## Adding email or Telegram later
 
