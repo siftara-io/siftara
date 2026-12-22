@@ -8,3 +8,4 @@ Short records of choices that would be costly to reverse. To change one, add a n
 | [0002](0002-local-model-only.md)         | Classify with a local model only                | Accepted |
 | [0003](0003-read-only-gateway.md)        | Hide WhatsApp behind a gateway that cannot send | Accepted |
 | [0004](0004-desktop-app.md)              | Build a desktop app with Electron               | Accepted |
+| [0005](0005-built-in-sqlite.md)          | Store data with Node's built-in SQLite          | Accepted |
