@@ -22,7 +22,7 @@ After that, Siftara reconnects whenever it starts.
 - **Each Mac is separate.** It has its own link to WhatsApp, and its own messages, corrections and settings.
 - **macOS may warn you.** Until the app is signed with a paid Apple Developer account, a Mac that downloads it will block it the first time. Open **System Settings > Privacy & Security** and choose **Open Anyway**. See [why it is not signed](../decisions/0007-unsigned-installer.md).
 - **Updates bring up a Keychain prompt.** For the same reason, macOS asks for your login password before a new version can open the saved WhatsApp session.
-- **macOS 13 or later is needed**, on Apple Silicon or Intel.
+- **macOS 13 or later is needed**, ideally with Apple Silicon (M1 or newer). Intel Macs need a separate installer.
 - **The Mac matters.** The AI model needs several gigabytes of memory and disk space, and will be slow on older Intel Macs.
 
 Next: [Connecting WhatsApp](1-connecting-whatsapp.md)
