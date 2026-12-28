@@ -18,7 +18,8 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
     "smoke": "pnpm --filter @siftara/desktop smoke",
     "package": "pnpm --filter @siftara/desktop run package",
-    "package:intel": "pnpm --filter @siftara/desktop run package:intel"
+    "package:intel": "pnpm --filter @siftara/desktop run package:intel",
+    "accuracy": "pnpm --silent --filter @siftara/engine run accuracy"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
