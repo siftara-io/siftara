@@ -45,6 +45,8 @@ test.each([
   { kind: "media", mediaType: "image", caption: "The venue" },
   { kind: "media", mediaType: "voice-note", caption: null },
   { kind: "unsupported", description: "poll" },
+  { kind: "undecrypted" },
+  { kind: "deleted" },
 ])("represents $kind content instead of dropping it", (content) => {
   expect(messageSchema.parse({ ...message, content }).content).toEqual(content);
 });

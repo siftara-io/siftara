@@ -2,7 +2,8 @@ import type { MessageSource } from "@siftara/core";
 import { makeWASocket } from "baileys";
 import { WhatsAppGateway, type WhatsAppOptions } from "./gateway.ts";
 
-export { SOURCE_NAME, type WhatsAppOptions } from "./gateway.ts";
+export type { WhatsAppOptions } from "./gateway.ts";
+export { SOURCE_NAME } from "./source-name.ts";
 export {
   SessionLockedError,
   type KeyProtector,

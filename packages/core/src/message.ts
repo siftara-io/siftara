@@ -36,6 +36,9 @@ export const messageContentSchema = z.discriminatedUnion("kind", [
     kind: z.literal("unsupported"),
     description: z.string().min(1),
   }),
+  /** Arrived, but could not be decrypted. The real content may still follow. */
+  z.strictObject({ kind: z.literal("undecrypted") }),
+  z.strictObject({ kind: z.literal("deleted") }),
 ]);
 export type MessageContent = z.infer<typeof messageContentSchema>;
 

@@ -9,7 +9,7 @@ While Siftara is running, new messages are saved to a database on your computer 
 | Voice notes, stickers, other media | Saved as a placeholder such as "voice note"            |
 | Statuses and channels              | Ignored                                                |
 
-Edits and deletions update the saved copy. A message delivered twice is saved once.
+Edits update the saved copy. A deleted message loses its saved text and is shown as deleted. A message delivered twice is saved once, and one that cannot be decrypted is still listed, then filled in if its content arrives later.
 
 ## How messages stay unread
 

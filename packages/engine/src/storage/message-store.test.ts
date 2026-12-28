@@ -115,3 +115,52 @@ test("deleting a message deletes everything derived from its text", () => {
     ["classifications", "corrections", "read_requests"].map(count),
   ).toEqual([0, 0, 0]);
 });
+
+const text = (value: string) => ({ kind: "text", text: value }) as const;
+const label = () => {
+  db.exec(`
+    INSERT INTO runs (id, started_at, model, prompt_version) VALUES (1, 1, 'm', '1');
+    INSERT INTO classifications VALUES (1, 1, 1, 'relevant', 'family', 'A meeting', 0.9, 'model');
+  `);
+};
+
+test("an edit replaces the text and asks for a new label", () => {
+  store.save(message, chat);
+  label();
+  expect(store.edit(message.ref, text("Now at 3 PM."))).toBe(true);
+  expect(store.find(message.ref)?.content).toEqual(text("Now at 3 PM."));
+  expect(count("classifications")).toBe(0);
+});
+
+test("nobody can edit a message from someone else", () => {
+  store.save(message, chat);
+  label();
+  const ref = { ...message.ref, senderId: "uncle@example" };
+  expect(store.edit(ref, text("Cancelled"))).toBe(false);
+  expect(store.find(message.ref)).toEqual(message);
+  expect(count("classifications")).toBe(1);
+});
+
+test("a deleted message loses its text for good but stays listed", () => {
+  store.save(message, chat);
+  label();
+  expect(store.markDeleted(message.ref)).toBe(true);
+  expect(store.edit(message.ref, text("Late edit"))).toBe(false);
+  expect(store.save(message, chat)).toBe(false);
+  expect(store.find(message.ref)?.content).toEqual({ kind: "deleted" });
+  expect(count("classifications")).toBe(0);
+});
+
+test("a message that could not be decrypted gets its content once it arrives", () => {
+  const undecrypted: Message = {
+    ...message,
+    content: { kind: "undecrypted" },
+    replyToMessageId: null,
+    mentionsMe: false,
+  };
+  store.save(undecrypted, chat);
+  expect(store.save(undecrypted, chat)).toBe(false);
+  expect(store.save(message, chat)).toBe(true);
+  expect(store.save(undecrypted, chat)).toBe(false);
+  expect(store.find(message.ref)).toEqual(message);
+});
