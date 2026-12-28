@@ -16,7 +16,8 @@
     "test": "vitest run",
     "build": "pnpm --filter @siftara/desktop build",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
-    "smoke": "pnpm --filter @siftara/desktop smoke"
+    "smoke": "pnpm --filter @siftara/desktop smoke",
+    "package": "pnpm --filter @siftara/desktop package"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

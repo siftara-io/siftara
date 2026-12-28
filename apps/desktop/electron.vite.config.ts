@@ -31,10 +31,6 @@ function lockDownPage(): Plugin {
 export default defineConfig({
   main: {
     plugins: [shipBaileysWasm()],
-    build: {
-      // Our own packages are TypeScript source, so they must be bundled.
-      externalizeDeps: { exclude: ["@siftara/core", "@siftara/engine"] },
-    },
   },
   renderer: { plugins: [react(), lockDownPage()] },
 });

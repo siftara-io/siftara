@@ -10,3 +10,4 @@ Short records of choices that would be costly to reverse. To change one, add a n
 | [0004](0004-desktop-app.md)              | Build a desktop app with Electron                          | Accepted |
 | [0005](0005-built-in-sqlite.md)          | Store data with Node's built-in SQLite                     | Accepted |
 | [0006](0006-session-encryption.md)       | Encrypt each session value with a key held by the Keychain | Accepted |
+| [0007](0007-unsigned-installer.md)       | Release without a paid Apple signature for now             | Proposed |
