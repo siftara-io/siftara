@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
+import { shipBaileysWasm } from "./build/ship-baileys-wasm.ts";
 
 const contentSecurityPolicy = [
   "default-src 'none'",
@@ -29,6 +30,7 @@ function lockDownPage(): Plugin {
 
 export default defineConfig({
   main: {
+    plugins: [shipBaileysWasm()],
     build: {
       // Our own packages are TypeScript source, so they must be bundled.
       externalizeDeps: { exclude: ["@siftara/core", "@siftara/engine"] },
