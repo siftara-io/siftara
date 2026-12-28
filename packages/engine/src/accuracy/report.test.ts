@@ -16,6 +16,15 @@ test("labels every example once, in its place in the conversation", async () => 
   expect(results.map(({ example }) => example.text)).toEqual(texts);
 });
 
+test("can try a spread-out part of the examples", async () => {
+  const label = () => Promise.resolve("uncertain" as const);
+  const results = await evaluate(conversations, label, 10);
+  const all = conversations.flatMap(({ messages }) => messages);
+  expect(results.map(({ example }) => example)).toEqual(
+    all.filter((_, at) => at % 10 === 0),
+  );
+});
+
 test("the report shows both numbers and every mistake", () => {
   const example = {
     kind: "event",

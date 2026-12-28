@@ -8,14 +8,17 @@ export type LabelExample = (
   index: number,
 ) => Promise<Label>;
 
-/** One at a time, as in a real run, so that the time taken means something. */
+/** One at a time, as in a real run, so that the time taken means something. A higher `every` skips examples. */
 export async function evaluate(
   conversations: readonly Conversation[],
   labelExample: LabelExample,
+  every = 1,
 ): Promise<Result[]> {
+  let position = 0;
   const results: Result[] = [];
   for (const conversation of conversations) {
     for (const [index, example] of conversation.messages.entries()) {
+      if (position++ % every !== 0) continue;
       const label = await labelExample(conversation, index);
       results.push({ example, label });
     }
