@@ -33,6 +33,6 @@ The window and engine talk inside the app, not over a network, so other websites
 ## What this means in practice
 
 - **The Mac must be on and awake** to collect and sort. [Recovery](schedule-and-recovery.md) covers what happens when it is not.
-- **Closing the window does not stop Siftara.** It stays in the menu bar until you quit.
+- **Closing the window does not stop Siftara.** It stays in the menu bar until you quit. Opening it again brings back the same copy, and you can choose there to start it at login.
 - **Memory is the main limit.** The model shares it with everything else you have open.
 - **You cannot open the inbox from your phone.** That is outside the MVP.

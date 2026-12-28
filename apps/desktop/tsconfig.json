@@ -7,5 +7,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "build", "electron.vite.config.ts"]
+  "include": ["src", "build", "smoke", "electron.vite.config.ts"]
 }

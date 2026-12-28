@@ -9,7 +9,7 @@ flowchart LR
 
 ## Automated checks
 
-GitHub Actions runs formatting, linting, type checks, tests and the build on every pull request. These checks never connect to WhatsApp or use real messages: the gateway is replaced by a stand-in and the examples are invented.
+GitHub Actions runs formatting, linting, type checks, tests and the build on every pull request, then opens the built app to check that it starts and keeps running when its window is closed. These checks never connect to WhatsApp or use real messages: the gateway is replaced by a stand-in and the examples are invented.
 
 ## Two things checked separately
 
