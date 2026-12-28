@@ -1,0 +1,211 @@
+import { EventEmitter } from "node:events";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import type { MessageRef, SourceStatus } from "@siftara/core";
+import {
+  DisconnectReason,
+  type AuthenticationCreds,
+  type UserFacingSocketConfig,
+  type WAMessageKey,
+} from "baileys";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { WhatsAppGateway, type Socket } from "./gateway.ts";
+import { fakeProtector, refusingProtector } from "./testing.ts";
+
+class FakeSocket {
+  readonly ev = new EventEmitter();
+  readonly config: UserFacingSocketConfig;
+  readonly readKeys: WAMessageKey[] = [];
+  status = "connecting";
+  destroyed = false;
+
+  constructor(config: UserFacingSocketConfig) {
+    this.config = config;
+  }
+
+  connect(): Promise<void> {
+    return Promise.reject(new Error("closed before it opened"));
+  }
+
+  destroy(): Promise<void> {
+    this.destroyed = true;
+    return Promise.resolve();
+  }
+
+  readMessages(keys: WAMessageKey[]): Promise<void> {
+    this.readKeys.push(...keys);
+    return Promise.resolve();
+  }
+
+  open(): void {
+    this.status = "open";
+    this.ev.emit("connection.update", { connection: "open" });
+  }
+
+  link(id: string): void {
+    const change: Partial<AuthenticationCreds> = { me: { id } };
+    Object.assign(this.config.auth.creds, change);
+    this.ev.emit("creds.update", change);
+  }
+
+  close(statusCode: number): void {
+    this.status = "closed";
+    const error = Object.assign(new Error(), { output: { statusCode } });
+    this.ev.emit("connection.update", {
+      connection: "close",
+      lastDisconnect: { error, date: new Date() },
+    });
+  }
+}
+
+let folder: string;
+let gateway: WhatsAppGateway;
+let sockets: FakeSocket[];
+let statuses: SourceStatus[];
+let codes: string[];
+
+const events = {
+  onStatus: (status: SourceStatus) => void statuses.push(status),
+  onMessage: () => undefined,
+  onRead: () => undefined,
+};
+
+function createGateway(protector = fakeProtector): WhatsAppGateway {
+  const options = {
+    folder,
+    protector,
+    onLinkCode: (code: string) => void codes.push(code),
+  };
+  return new WhatsAppGateway(options, (config) => {
+    const socket = new FakeSocket(config);
+    sockets.push(socket);
+    return socket as unknown as Socket;
+  });
+}
+
+function currentSocket(): FakeSocket {
+  const socket = sockets.at(-1);
+  if (!socket) throw new Error("No socket was created");
+  return socket;
+}
+
+beforeEach(() => {
+  folder = mkdtempSync(path.join(tmpdir(), "siftara-"));
+  [sockets, statuses, codes] = [[], [], []];
+  gateway = createGateway();
+});
+afterEach(async () => {
+  await gateway.stop();
+  rmSync(folder, { recursive: true });
+});
+
+test("offers nothing beyond starting, stopping and marking as read", () => {
+  const methods = Object.getOwnPropertyNames(WhatsAppGateway.prototype);
+  expect(methods.sort()).toEqual(["constructor", "start", "stop"]);
+  expect(Object.keys(gateway).sort()).toEqual(["actions", "name"]);
+  expect(Object.keys(gateway.actions)).toEqual(["markRead"]);
+});
+
+test("connects without appearing online or asking for old messages", async () => {
+  await gateway.start(events);
+  const { config } = currentSocket();
+  expect(config.markOnlineOnConnect).toBe(false);
+  expect(config.syncFullHistory).toBe(false);
+});
+
+test("shows each code to scan, then reports being connected", async () => {
+  await gateway.start(events);
+  currentSocket().ev.emit("connection.update", { connection: "connecting" });
+  currentSocket().ev.emit("connection.update", { qr: "first" });
+  currentSocket().ev.emit("connection.update", { qr: "second" });
+  currentSocket().open();
+  expect(codes).toEqual(["first", "second"]);
+  expect(statuses).toEqual([
+    "connecting",
+    "needs-linking",
+    "needs-linking",
+    "connected",
+  ]);
+});
+
+test("asks to link again when nobody scanned the code", async () => {
+  await gateway.start(events);
+  currentSocket().close(DisconnectReason.timedOut);
+  expect(statuses).toEqual(["needs-linking"]);
+});
+
+test("stays linked after a restart", async () => {
+  await gateway.start(events);
+  currentSocket().link("me@example");
+  await gateway.stop();
+  await gateway.start(events);
+  expect(currentSocket().config.auth.creds.me?.id).toBe("me@example");
+});
+
+test("a dropped connection keeps the session", async () => {
+  await gateway.start(events);
+  currentSocket().link("me@example");
+  currentSocket().close(DisconnectReason.connectionLost);
+  expect(statuses).toEqual(["disconnected"]);
+  await gateway.start(events);
+  expect(currentSocket().config.auth.creds.me?.id).toBe("me@example");
+});
+
+test("being logged out forgets the session and asks to link again", async () => {
+  await gateway.start(events);
+  const loggedOut = currentSocket();
+  loggedOut.link("me@example");
+  loggedOut.close(DisconnectReason.loggedOut);
+  await expect.poll(() => statuses).toEqual(["needs-linking"]);
+  expect(loggedOut.destroyed).toBe(true);
+  expect(sockets).toHaveLength(1);
+  await gateway.start(events);
+  expect(currentSocket().config.auth.creds.me).toBeUndefined();
+});
+
+test("starting twice never leaves two connections", async () => {
+  await Promise.all([gateway.start(events), gateway.start(events)]);
+  expect(sockets.map((socket) => socket.destroyed)).toEqual([true, false]);
+});
+
+test("a locked session can be tried again", async () => {
+  const locked = createGateway(refusingProtector);
+  await expect(locked.start(events)).rejects.toThrow(/unlocked/);
+  expect(sockets).toHaveLength(0);
+  await gateway.start(events);
+  expect(sockets).toHaveLength(1);
+});
+
+test("marks exactly the named messages as read", async () => {
+  const inGroup: MessageRef = {
+    source: "whatsapp",
+    chatId: "family@g.us",
+    senderId: "aunt@lid",
+    messageId: "A1",
+  };
+  const inPrivate: MessageRef = {
+    source: "whatsapp",
+    chatId: "friend@lid",
+    senderId: "friend@lid",
+    messageId: "B1",
+  };
+  await gateway.start(events);
+  currentSocket().open();
+  await gateway.actions.markRead([inGroup, inPrivate]);
+  expect(currentSocket().readKeys).toEqual([
+    {
+      remoteJid: "family@g.us",
+      participant: "aunt@lid",
+      id: "A1",
+      fromMe: false,
+    },
+    { remoteJid: "friend@lid", id: "B1", fromMe: false },
+  ]);
+});
+
+test("refuses to mark as read while disconnected", async () => {
+  await expect(gateway.actions.markRead([])).rejects.toThrow(/not connected/);
+  await gateway.start(events);
+  await expect(gateway.actions.markRead([])).rejects.toThrow(/not connected/);
+});

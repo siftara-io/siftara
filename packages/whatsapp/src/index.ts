@@ -1,3 +1,13 @@
-import type { SourceName } from "@siftara/core";
+import type { MessageSource } from "@siftara/core";
+import { makeWASocket } from "baileys";
+import { WhatsAppGateway, type WhatsAppOptions } from "./gateway.ts";
 
-export const SOURCE_NAME = "whatsapp" satisfies SourceName;
+export { SOURCE_NAME, type WhatsAppOptions } from "./gateway.ts";
+export {
+  SessionLockedError,
+  type KeyProtector,
+} from "./session/key-protector.ts";
+
+export function createWhatsAppSource(options: WhatsAppOptions): MessageSource {
+  return new WhatsAppGateway(options, makeWASocket);
+}

@@ -12,6 +12,7 @@ siftara/
 ├── packages/
 │   ├── core/        shared message types
 │   ├── engine/      schedule, sorting and storage
+│   ├── sqlite/      opens private databases
 │   └── whatsapp/    the WhatsApp gateway
 └── docs/            these pages
 ```
@@ -21,7 +22,9 @@ flowchart LR
   desktop[apps/desktop] --> engine[packages/engine]
   engine --> whatsapp[packages/whatsapp]
   engine --> core[packages/core]
+  engine --> sqlite[packages/sqlite]
   whatsapp --> core
+  whatsapp --> sqlite
   desktop --> core
 ```
 
@@ -31,6 +34,8 @@ Arrows mean "uses".
 
 - **Only `packages/whatsapp` may use Baileys.** To know what Siftara can do to your account, you need to read only that package.
 - **Only `apps/desktop` may use Electron.** The engine can then be tested, or later run elsewhere, without the app.
+
+The lint check fails if either is crossed.
 
 **Tools:** TypeScript, Electron, Node.js, pnpm workspaces, SQLite, React and Ollama.
 

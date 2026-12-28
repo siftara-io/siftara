@@ -7,7 +7,7 @@ import {
   type MessageRef,
   type SourceName,
 } from "@siftara/core";
-import { inTransaction } from "./transaction.ts";
+import { inTransaction } from "@siftara/sqlite";
 
 type Row = Record<string, SQLOutputValue>;
 
