@@ -15,7 +15,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/tsconfig.json",
     "test": "vitest run",
     "build": "pnpm --filter @siftara/desktop build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
+    "smoke": "pnpm --filter @siftara/desktop smoke"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

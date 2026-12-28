@@ -31,3 +31,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Opens the real app, which needs a screen; this provides an invisible one.
+      - run: xvfb-run --auto-servernum pnpm smoke

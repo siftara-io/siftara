@@ -5,7 +5,19 @@ import {
   secureWebPreferences,
 } from "./window-security.ts";
 
-export async function openInboxWindow(): Promise<void> {
+/** Brings back the existing window, or opens one if it was closed. */
+export async function showInboxWindow(): Promise<void> {
+  const [window] = BrowserWindow.getAllWindows();
+  if (!window) {
+    await openInboxWindow();
+    return;
+  }
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
+async function openInboxWindow(): Promise<void> {
   const window = new BrowserWindow({
     width: 1000,
     height: 720,
