@@ -1,4 +1,4 @@
-export { collect } from "./collect.ts";
+export type { ConnectionState } from "./connection.ts";
+export { Engine } from "./engine.ts";
 export { startupMessage } from "./startup.ts";
-export { openDatabase } from "./storage/database.ts";
-export { MessageStore } from "./storage/message-store.ts";
+export type { KeyProtector } from "@siftara/whatsapp";

@@ -41,6 +41,17 @@ void test(
     await window.getByRole("heading", { name: "Siftara" }).waitFor();
     assert.equal(await app.evaluate((e) => e.app.getName()), "Siftara");
 
+    // Getting this far with a button also proves that the engine answered the window.
+    await window.getByRole("button", { name: "Link WhatsApp" }).waitFor();
+    assert.deepEqual(
+      await window.evaluate(() => [
+        Object.keys(Reflect.get(globalThis, "siftara") as object).sort(),
+        typeof Reflect.get(globalThis, "require"),
+        typeof Reflect.get(globalThis, "process"),
+      ]),
+      [["connect", "getConnection", "onConnection"], "undefined", "undefined"],
+    );
+
     await window.close();
     assert.equal(
       await app.evaluate((e) => e.BrowserWindow.getAllWindows().length),

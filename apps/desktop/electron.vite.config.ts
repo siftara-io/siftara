@@ -32,5 +32,13 @@ export default defineConfig({
   main: {
     plugins: [shipBaileysWasm()],
   },
+  preload: {
+    build: {
+      // A locked-down window can only load a preload script in this older format.
+      rolldownOptions: {
+        output: { format: "cjs", entryFileNames: "[name].cjs" },
+      },
+    },
+  },
   renderer: { plugins: [react(), lockDownPage()] },
 });

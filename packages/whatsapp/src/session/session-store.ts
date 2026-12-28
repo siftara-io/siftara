@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { inTransaction, openPrivateDatabase } from "@siftara/sqlite";
 import {
@@ -15,6 +17,7 @@ import { ValueCipher } from "./value-cipher.ts";
 
 type KeyType = keyof SignalDataTypeMap;
 
+const FILE_NAME = "session.sqlite";
 const KEY_LENGTH = 32;
 const CREDENTIALS = ["credentials", "own"] as const;
 
@@ -51,7 +54,7 @@ export class SessionStore {
     folder: string,
     protector: KeyProtector,
   ): Promise<SessionStore> {
-    const db = openPrivateDatabase(folder, "session.sqlite", migrations);
+    const db = openPrivateDatabase(folder, FILE_NAME, migrations);
     try {
       return new SessionStore(
         db,
@@ -157,6 +160,18 @@ export class SessionStore {
     this.#db
       .prepare("DELETE FROM session_values WHERE type = ? AND id = ?")
       .run(type, id);
+  }
+}
+
+/** Answers without unlocking the session, so it never brings up a Keychain prompt. */
+export function hasSavedSession(folder: string): boolean {
+  if (!existsSync(path.join(folder, FILE_NAME))) return false;
+  const db = openPrivateDatabase(folder, FILE_NAME, migrations);
+  try {
+    const saved = db.prepare("SELECT 1 FROM session_values WHERE type = ?");
+    return saved.get(CREDENTIALS[0]) !== undefined;
+  } finally {
+    db.close();
   }
 }
 
