@@ -12,7 +12,7 @@ The code enforces these limits. They do not depend on the AI behaving well.
 
 ## Where your messages go
 
-Messages travel from WhatsApp to your computer and stay there. No hosted AI service sees them.
+Messages travel from WhatsApp to your computer and stay there. No hosted AI service sees them. Siftara only asks a model at an address on the same computer, and refuses the ones that Ollama would run in its cloud.
 
 ## Never put in the repository
 
