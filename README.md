@@ -36,5 +36,5 @@ pnpm install
 pnpm start      # build and open the app
 pnpm dev        # open the app and reload it as you edit
 pnpm check      # every check that CI runs
-pnpm run package   # build the Mac installer
+pnpm run package   # build the installer for Apple Silicon (package:intel for Intel)
 ```

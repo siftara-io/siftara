@@ -10,7 +10,8 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "smoke": "node --test --test-force-exit smoke/app.smoke.ts",
-    "package": "electron-vite build && electron-builder --mac --universal --publish never"
+    "package": "electron-vite build && electron-builder --mac --arm64 --publish never",
+    "package:intel": "electron-vite build && electron-builder --mac --x64 --publish never"
   },
   "devDependencies": {
     "@siftara/core": "workspace:*",

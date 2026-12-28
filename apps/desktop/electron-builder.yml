@@ -10,6 +10,8 @@ files:
   - out/preload/**
   - out/renderer/**
 mac:
+  # Always names the type of Mac, or the Intel installer would look like the usual one.
+  artifactName: ${productName}-${version}-${arch}.${ext}
   category: public.app-category.productivity
   minimumSystemVersion: "13.0"
   target: dmg

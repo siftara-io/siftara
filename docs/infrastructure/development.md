@@ -18,6 +18,6 @@ GitHub Actions runs formatting, linting, type checks, tests and the build on eve
 
 ## Releases
 
-For the MVP, updating means pulling the latest `main` and restarting. With the installer, it means replacing the app in Applications; your data is kept separately. `pnpm run package` builds the installer into `apps/desktop/dist`. Database changes are applied automatically at startup.
+For the MVP, updating means pulling the latest `main` and restarting. With the installer, it means replacing the app in Applications; your data is kept separately. `pnpm run package` builds the installer for Apple Silicon into `apps/desktop/dist`, and `pnpm run package:intel` builds the one for Intel Macs. Database changes are applied automatically at startup.
 
 See [Contributing](../../CONTRIBUTING.md) for the working rules.
