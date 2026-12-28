@@ -21,6 +21,7 @@ After that, Siftara reconnects whenever it starts.
 - **Why a QR code?** WhatsApp does not let one app reuse another app's login, even if WhatsApp is already on that Mac.
 - **Each Mac is separate.** It has its own link to WhatsApp, and its own messages, corrections and settings.
 - **macOS may warn you.** Until the app is signed with a paid Apple Developer account, a Mac that downloads it will ask you to approve it in System Settings.
+- **Updates bring up a Keychain prompt.** For the same reason, macOS asks for your login password before a new version can open the saved WhatsApp session.
 - **The Mac matters.** The AI model needs several gigabytes of memory and disk space, and will be slow on older Intel Macs.
 
 Next: [Connecting WhatsApp](1-connecting-whatsapp.md)

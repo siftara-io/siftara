@@ -8,7 +8,7 @@ Baileys is unofficial, and this risk cannot be removed. We never automate messag
 
 ## Someone steals the session keys
 
-Anyone holding the session keys can act as a linked device: they could read messages and also send them. The keys must be encrypted at rest, with the encryption key kept in the macOS Keychain and never in a file or in the repository. If a leak is suspected, remove the device in WhatsApp under **Linked devices**; that is the action that ends access.
+Anyone holding the session keys can act as a linked device: they could read messages and also send them. The keys must be [encrypted at rest](../decisions/0006-session-encryption.md), with an encryption key that only the macOS Keychain can unlock and that is never saved in readable form. If a leak is suspected, remove the device in WhatsApp under **Linked devices**; that is the action that ends access.
 
 ## Someone reads the stored messages
 
