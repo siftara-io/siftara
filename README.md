@@ -29,11 +29,12 @@ Siftara uses [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial
 
 ## Running the project
 
-There is no installer yet. To run it from source you need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
+There is no download yet. To run it from source you need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
 
 ```sh
 pnpm install
 pnpm start      # build and open the app
 pnpm dev        # open the app and reload it as you edit
 pnpm check      # every check that CI runs
+pnpm run package   # build the Mac installer
 ```

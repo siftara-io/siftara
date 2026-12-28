@@ -1,0 +1,24 @@
+appId: io.siftara.desktop
+productName: Siftara
+directories:
+  output: dist
+# Named one by one, so that nothing private can end up in the installer by accident.
+files:
+  - "!**/*"
+  - package.json
+  - out/main/**
+  - out/renderer/**
+mac:
+  category: public.app-category.productivity
+  minimumSystemVersion: "13.0"
+  target: dmg
+  # Signed without an Apple certificate, which Apple Silicon Macs need as a minimum.
+  identity: "-"
+  hardenedRuntime: false
+electronFuses:
+  # Otherwise other programs could run their code as Siftara and ask the Keychain for its key.
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
