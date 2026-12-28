@@ -2,9 +2,10 @@ import { EventEmitter } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { MessageRef, SourceStatus } from "@siftara/core";
+import type { MessageRef, SourceEvents, SourceStatus } from "@siftara/core";
 import {
   DisconnectReason,
+  WAMessageStubType,
   type AuthenticationCreds,
   type UserFacingSocketConfig,
   type WAMessageKey,
@@ -19,6 +20,7 @@ class FakeSocket {
   readonly readKeys: WAMessageKey[] = [];
   status = "connecting";
   destroyed = false;
+  groupRequests = 0;
 
   constructor(config: UserFacingSocketConfig) {
     this.config = config;
@@ -31,6 +33,11 @@ class FakeSocket {
   destroy(): Promise<void> {
     this.destroyed = true;
     return Promise.resolve();
+  }
+
+  groupFetchAllParticipating(): Promise<never> {
+    this.groupRequests += 1;
+    return Promise.reject(new Error("timed out"));
   }
 
   readMessages(keys: WAMessageKey[]): Promise<void> {
@@ -64,10 +71,14 @@ let gateway: WhatsAppGateway;
 let sockets: FakeSocket[];
 let statuses: SourceStatus[];
 let codes: string[];
+let received: unknown[][];
 
-const events = {
+const events: SourceEvents = {
   onStatus: (status: SourceStatus) => void statuses.push(status),
-  onMessage: () => undefined,
+  onMessage: (...args) => void received.push(["message", ...args]),
+  onEdited: (...args) => void received.push(["edited", ...args]),
+  onDeleted: (...args) => void received.push(["deleted", ...args]),
+  onChat: (...args) => void received.push(["chat", ...args]),
   onRead: () => undefined,
 };
 
@@ -92,7 +103,7 @@ function currentSocket(): FakeSocket {
 
 beforeEach(() => {
   folder = mkdtempSync(path.join(tmpdir(), "siftara-"));
-  [sockets, statuses, codes] = [[], [], []];
+  [sockets, statuses, codes, received] = [[], [], [], []];
   gateway = createGateway();
 });
 afterEach(async () => {
@@ -208,4 +219,61 @@ test("refuses to mark as read while disconnected", async () => {
   await expect(gateway.actions.markRead([])).rejects.toThrow(/not connected/);
   await gateway.start(events);
   await expect(gateway.actions.markRead([])).rejects.toThrow(/not connected/);
+});
+
+const groupKey = {
+  remoteJid: "family@g.us",
+  participant: "aunt@lid",
+  id: "A1",
+  fromMe: false,
+};
+const incoming = {
+  key: groupKey,
+  messageTimestamp: 1_767_000_000,
+  message: { conversation: "Lunch on Sunday?" },
+};
+
+test("reports messages, edits, deletions and group names without reading anything", async () => {
+  await gateway.start(events);
+  const socket = currentSocket();
+  socket.link("me@example");
+  socket.open();
+  socket.ev.emit("groups.update", [{ id: "family@g.us", subject: "Family" }]);
+  for (const type of ["notify", "append"])
+    socket.ev.emit("messages.upsert", { type, messages: [incoming] });
+  const editedMessage = { message: { conversation: "Lunch on Monday?" } };
+  socket.ev.emit("messages.update", [
+    { key: groupKey, update: { message: { editedMessage } } },
+    { key: groupKey, update: { status: 3 } },
+    {
+      key: { ...groupKey, participant: "admin@lid" },
+      update: { message: null, messageStubType: WAMessageStubType.REVOKE },
+    },
+  ]);
+  socket.ev.emit("messages.delete", { keys: [{ ...groupKey, id: "A2" }] });
+
+  expect(received.map(([kind]) => kind)).toEqual([
+    "chat",
+    "message",
+    "message",
+    "edited",
+    "deleted",
+    "deleted",
+  ]);
+  expect(received[3]?.[2]).toEqual({ kind: "text", text: "Lunch on Monday?" });
+  expect(received[4]?.[1]).toEqual({
+    source: "whatsapp",
+    chatId: "family@g.us",
+    messageId: "A1",
+  });
+  expect(socket.groupRequests).toBe(1);
+  expect(socket.readKeys).toEqual([]);
+});
+
+test("asks Baileys to skip statuses and channels altogether", async () => {
+  await gateway.start(events);
+  const ignores = currentSocket().config.shouldIgnoreJid;
+  expect(ignores?.("status@broadcast")).toBe(true);
+  expect(ignores?.("news@newsletter")).toBe(true);
+  expect(ignores?.("family@g.us")).toBe(false);
 });

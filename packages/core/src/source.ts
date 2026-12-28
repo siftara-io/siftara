@@ -1,5 +1,13 @@
 import type { Chat } from "./chat.ts";
-import type { Message, MessageRef, SourceName } from "./message.ts";
+import type {
+  Message,
+  MessageContent,
+  MessageRef,
+  SourceName,
+} from "./message.ts";
+
+/** Leaves out the sender, because a group admin can delete messages from others. */
+export type DeletedMessageRef = Omit<MessageRef, "senderId">;
 
 export type SourceStatus =
   "disconnected" | "connecting" | "connected" | "needs-linking";
@@ -7,6 +15,10 @@ export type SourceStatus =
 export interface SourceEvents {
   onStatus(status: SourceStatus): void;
   onMessage(message: Message, chat: Chat): void;
+  onEdited(ref: MessageRef, content: MessageContent): void;
+  onDeleted(ref: DeletedMessageRef): void;
+  /** Something about the chat itself became known or changed, such as its name. */
+  onChat(chat: Chat): void;
   /** The message was read somewhere else, such as on the phone. */
   onRead(ref: MessageRef): void;
 }

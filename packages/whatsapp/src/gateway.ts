@@ -1,9 +1,4 @@
-import type {
-  MessageRef,
-  MessageSource,
-  SourceEvents,
-  SourceName,
-} from "@siftara/core";
+import type { MessageRef, MessageSource, SourceEvents } from "@siftara/core";
 import {
   DisconnectReason,
   isJidGroup,
@@ -13,12 +8,13 @@ import {
   type WAMessageKey,
   type WASocket,
 } from "baileys";
+import { isIgnoredChat } from "./convert.ts";
+import { reportReceived } from "./receive.ts";
 import { reconnectDelay } from "./reconnect-policy.ts";
 import type { KeyProtector } from "./session/key-protector.ts";
 import { SessionStore } from "./session/session-store.ts";
 import { silentLogger } from "./silent-logger.ts";
-
-export const SOURCE_NAME = "whatsapp" satisfies SourceName;
+import { SOURCE_NAME } from "./source-name.ts";
 
 export interface WhatsAppOptions {
   /** Where the encrypted session is kept. */
@@ -31,7 +27,12 @@ export interface WhatsAppOptions {
 /** The only parts of the connection the gateway uses. */
 export type Socket = Pick<
   WASocket,
-  "connect" | "destroy" | "ev" | "readMessages" | "status"
+  | "connect"
+  | "destroy"
+  | "ev"
+  | "groupFetchAllParticipating"
+  | "readMessages"
+  | "status"
 >;
 export type SocketFactory = (config: UserFacingSocketConfig) => Socket;
 
@@ -42,6 +43,7 @@ const socketSettings = {
   markOnlineOnConnect: false,
   syncFullHistory: false,
   shouldSyncHistoryMessage: () => false,
+  shouldIgnoreJid: isIgnoredChat,
   // Its log entries can contain names and phone numbers.
   logger: silentLogger,
 } satisfies Partial<UserFacingSocketConfig>;
@@ -104,7 +106,9 @@ export class WhatsAppGateway implements MessageSource {
     socket.ev.on("connection.update", (update) => {
       if (isSessionOver(update)) void this.#forgetSession(socket, events);
       else this.#report(update, credentials, events);
+      if (update.connection === "open") requestGroupNames(socket);
     });
+    reportReceived(socket.ev, credentials, events);
     // Failures arrive as connection updates too, so this one needs no handling.
     socket.connect().catch(() => undefined);
   }
@@ -144,6 +148,11 @@ export class WhatsAppGateway implements MessageSource {
       throw new Error("WhatsApp is not connected");
     await this.#socket.readMessages(refs.map(toMessageKey));
   }
+}
+
+/** Baileys reports the names as group updates. Without them groups stay unnamed until next time. */
+function requestGroupNames(socket: Socket): void {
+  socket.groupFetchAllParticipating().catch(() => undefined);
 }
 
 function isSessionOver({
