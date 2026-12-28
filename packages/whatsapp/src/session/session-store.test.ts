@@ -5,7 +5,7 @@ import { proto, type SignalDataTypeMap } from "baileys";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { fakeProtector, refusingProtector } from "../testing.ts";
 import { SessionLockedError } from "./key-protector.ts";
-import { SessionStore } from "./session-store.ts";
+import { hasSavedSession, SessionStore } from "./session-store.ts";
 
 let folder: string;
 let store: SessionStore;
@@ -117,4 +117,13 @@ test("a refused Keychain prompt keeps the session for another try", async () => 
   ).rejects.toBeInstanceOf(SessionLockedError);
   store = await SessionStore.open(folder, fakeProtector);
   expect(store.loadCredentials().me?.id).toBe("me@example");
+});
+
+test("knows whether a session was saved without unlocking it", () => {
+  expect(hasSavedSession(path.join(folder, "missing"))).toBe(false);
+  expect(hasSavedSession(folder)).toBe(false);
+  store.saveCredentials(store.loadCredentials());
+  expect(hasSavedSession(folder)).toBe(true);
+  store.forgetSession();
+  expect(hasSavedSession(folder)).toBe(false);
 });

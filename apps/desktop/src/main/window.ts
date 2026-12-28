@@ -1,9 +1,17 @@
 import path from "node:path";
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 import {
+  chooseInboxPage,
   isAllowedNavigation,
   secureWebPreferences,
 } from "./window-security.ts";
+
+/** The only page the app shows. The variable is set by electron-vite, only while developing. */
+export const pageUrl = chooseInboxPage(
+  path.join(import.meta.dirname, "../renderer/index.html"),
+  process.env["ELECTRON_RENDERER_URL"],
+  app.isPackaged,
+);
 
 /** Brings back the existing window, or opens one if it was closed. */
 export async function showInboxWindow(): Promise<void> {
@@ -22,7 +30,10 @@ async function openInboxWindow(): Promise<void> {
     width: 1000,
     height: 720,
     title: "Siftara",
-    webPreferences: secureWebPreferences,
+    webPreferences: {
+      ...secureWebPreferences,
+      preload: path.join(import.meta.dirname, "../preload/index.cjs"),
+    },
   });
   const { webContents } = window;
 
@@ -37,11 +48,5 @@ async function openInboxWindow(): Promise<void> {
     },
   );
 
-  // Set by electron-vite only while developing.
-  const developmentUrl = process.env["ELECTRON_RENDERER_URL"];
-  if (developmentUrl) await window.loadURL(developmentUrl);
-  else
-    await window.loadFile(
-      path.join(import.meta.dirname, "../renderer/index.html"),
-    );
+  await window.loadURL(pageUrl);
 }

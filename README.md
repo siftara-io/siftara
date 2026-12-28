@@ -4,7 +4,7 @@ _Less noise. More signal._
 
 Siftara is a private inbox that sifts your messages and shows you the few that matter. It starts with WhatsApp: messages are collected without being marked as read, sorted three times a day by an AI model running on your own computer, and shown in a Mac app where you decide what to mark as read.
 
-> **Status: early development.** The app opens, but does nothing useful yet. The MVP is tracked in this repository's issues.
+> **Status: early development.** The app can link a WhatsApp account and save its messages, but it cannot sort or show them yet. The MVP is tracked in this repository's issues.
 
 ## What the MVP does
 

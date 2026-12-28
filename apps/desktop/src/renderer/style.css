@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.warning {
+  border-left: 3px solid #d08700;
+  padding-left: 0.75rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 1rem;
+}
+
+/* Always dark on light, because phones struggle to scan inverted codes. */
+.qr-code {
+  display: block;
+  width: min(100%, 18rem);
+  background: #fff;
+  fill: #000;
+}
