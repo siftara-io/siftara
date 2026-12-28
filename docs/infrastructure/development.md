@@ -13,7 +13,7 @@ GitHub Actions runs formatting, linting, type checks, tests and the build on eve
 
 ## Two things checked separately
 
-- **AI accuracy** is measured with a command on your own machine, against a set of labelled examples, whenever the model or prompt changes.
+- **AI accuracy** is measured with `pnpm accuracy` on your own machine, against a set of invented, labelled messages in English, Luganda and a mix, whenever the model or prompt changes. It lists the relevant messages that were missed and the ones wrongly shown as relevant.
 - **Real WhatsApp behaviour**, such as unread badges and blue ticks, is checked by hand on a secondary account.
 
 ## Releases

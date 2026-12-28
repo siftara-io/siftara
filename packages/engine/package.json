@@ -8,5 +8,8 @@
     "@siftara/core": "workspace:*",
     "@siftara/sqlite": "workspace:*",
     "@siftara/whatsapp": "workspace:*"
+  },
+  "scripts": {
+    "accuracy": "node src/accuracy/command.ts"
   }
 }
