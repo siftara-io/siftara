@@ -148,6 +148,16 @@ test("writes nothing after it is stopped", async () => {
   expect(onProgress).not.toHaveBeenCalled();
 });
 
+test("knows the phone number of a chat, and keeps it", async () => {
+  const known = { ...chat, type: "private" as const, phone: "256000000002" };
+  messages.save(messageWith("Hello"), known);
+  messages.saveChat({ ...chat, type: "private" });
+  await sorterWith(() => Promise.resolve(answer("relevant"))).run(user);
+  const [shown] = inbox().sections.relevant.messages;
+  expect(shown?.opensChat).toBe(true);
+  expect(runs.chatOf(shown?.id ?? 0)).toEqual(known);
+});
+
 test("remembers what the user said, and replaces it", () => {
   const profiles = new ProfileStore(db);
   expect(profiles.get()).toBeNull();

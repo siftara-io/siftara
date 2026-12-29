@@ -87,14 +87,15 @@ export class MessageStore {
     return row && toChat(row);
   }
 
-  /** Keeps the known name when none is given. */
-  saveChat({ source, chatId, name, type }: Chat): void {
+  /** Keeps the known name and phone number when none is given. */
+  saveChat({ source, chatId, name, type, phone }: Chat): void {
     this.#db
       .prepare(
-        `INSERT INTO chats (source, chat_id, name, type) VALUES (?, ?, ?, ?)
-         ON CONFLICT DO UPDATE SET name = coalesce(excluded.name, name), type = excluded.type`,
+        `INSERT INTO chats (source, chat_id, name, type, phone) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT DO UPDATE SET name = coalesce(excluded.name, name),
+           phone = coalesce(excluded.phone, phone), type = excluded.type`,
       )
-      .run(source, chatId, name, type);
+      .run(source, chatId, name, type, phone ?? null);
   }
 
   #insertMessage(message: Message): boolean {

@@ -5,6 +5,7 @@ import {
   hasSavedSession,
   type KeyProtector,
 } from "@siftara/whatsapp";
+import { z } from "zod";
 import { userProfileSchema } from "./classify/input.ts";
 import { LocalModel } from "./classify/local-model.ts";
 import { collect } from "./collect.ts";
@@ -15,6 +16,7 @@ import { openDatabase } from "./storage/database.ts";
 import { MessageStore } from "./storage/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
 import { RunStore } from "./storage/run-store.ts";
+import { whatsAppLink } from "./whatsapp-link.ts";
 
 /** The best one measured so far with `pnpm accuracy`. Issue #11 settles the choice. */
 const MODEL = "hf.co/Sunbird/Sunflower-Qwen3.5-9B-GGUF:Q4_K_M";
@@ -94,6 +96,13 @@ export class Engine {
     if (!profile) throw new Error("Nothing is known about the user yet");
     void this.#sorter.run(profile);
     this.#onInboxChange();
+  }
+
+  /** Where WhatsApp's own app can answer this message. Built here, so the window cannot choose it. */
+  linkTo(messageId: unknown): string {
+    const chat = this.#runs.chatOf(z.int().positive().parse(messageId));
+    if (!chat) throw new Error("This message is not known");
+    return whatsAppLink(chat);
   }
 
   async close(): Promise<void> {

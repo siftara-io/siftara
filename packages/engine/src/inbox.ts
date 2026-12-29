@@ -7,6 +7,7 @@ import type {
   RunStore,
   SortedMessage,
 } from "./storage/run-store.ts";
+import { opensChat } from "./whatsapp-link.ts";
 
 const MOST_SHOWN = 100;
 
@@ -19,6 +20,8 @@ export interface InboxMessage {
   text: string;
   category: Category;
   reason: string;
+  /** Whether WhatsApp can open this very chat, and not only its app. */
+  opensChat: boolean;
 }
 
 export interface InboxSection {
@@ -72,5 +75,6 @@ function toInboxMessage({
     text: readableText(message.content),
     category: classification.category,
     reason: classification.reason,
+    opensChat: opensChat(chat),
   };
 }

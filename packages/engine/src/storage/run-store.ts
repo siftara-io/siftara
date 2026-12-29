@@ -88,7 +88,7 @@ export class RunStore {
   nextUnsorted(): UnsortedMessage | undefined {
     const row = this.#db
       .prepare(
-        `SELECT messages.*, name, type, preference
+        `SELECT messages.*, name, type, phone, preference
          FROM messages JOIN chats USING (source, chat_id)
          WHERE ${UNSORTED} ORDER BY sent_at DESC, id DESC LIMIT 1`,
       )
@@ -97,6 +97,16 @@ export class RunStore {
     const chatPreference = chatPreferenceSchema.parse(row["preference"]);
     const savedContent = String(row["content"]);
     return { ...toSaved(row), savedContent, chatPreference };
+  }
+
+  chatOf(messageId: number): Chat | undefined {
+    const row = this.#db
+      .prepare(
+        `SELECT chats.* FROM chats JOIN messages USING (source, chat_id)
+         WHERE messages.id = ?`,
+      )
+      .get(messageId);
+    return row && toChat(row);
   }
 
   /** The messages just before this one in its chat, oldest first. */
@@ -148,7 +158,7 @@ export class RunStore {
   labelled(label: Label, limit: number): SortedMessage[] {
     return this.#db
       .prepare(
-        `SELECT messages.*, name, type, label, category, reason, confidence, decided_by
+        `SELECT messages.*, name, type, phone, label, category, reason, confidence, decided_by
          FROM classifications
          JOIN messages ON messages.id = message_id
          JOIN chats USING (source, chat_id)

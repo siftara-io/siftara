@@ -25,6 +25,7 @@ _The messages are invented._
 - Open the low-priority list to check nothing was missed.
 - Correct a label. Later runs take corrections into account.
 - Describe what matters to you, and set a chat to **always relevant** or **ignored**.
+- Open the chat in WhatsApp to answer. WhatsApp has no link to a group, so for those only its app opens.
 - Mark messages as read.
 
 The inbox also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.

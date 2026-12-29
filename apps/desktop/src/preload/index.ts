@@ -22,6 +22,8 @@ const api: WindowApi = {
   sort: () => ipcRenderer.invoke(channels.sort) as Promise<void>,
   saveProfile: (profile) =>
     ipcRenderer.invoke(channels.saveProfile, profile) as Promise<void>,
+  openInWhatsApp: (messageId) =>
+    ipcRenderer.invoke(channels.openInWhatsApp, messageId) as Promise<void>,
   onInboxChange: (listener) => {
     const pass = () => {
       listener();

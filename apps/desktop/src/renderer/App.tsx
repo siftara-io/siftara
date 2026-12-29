@@ -20,6 +20,7 @@ export function App() {
         <InboxView
           inbox={inbox}
           onSort={() => void window.siftara.sort()}
+          onOpen={(id) => void window.siftara.openInWhatsApp(id)}
           onSaveProfile={(profile) => window.siftara.saveProfile(profile)}
         />
       )}

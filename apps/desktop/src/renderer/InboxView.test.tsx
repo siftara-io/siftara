@@ -22,6 +22,7 @@ const relevant: InboxSection = {
       text: 'Lunch? <img src="https://example.com/x.png"> https://example.com',
       category: "family",
       reason: "A family event",
+      opensChat: false,
     },
   ],
 };
@@ -31,6 +32,7 @@ const render = (change: Partial<Inbox> = {}) =>
     <InboxView
       inbox={{ ...inbox, ...change }}
       onSort={() => undefined}
+      onOpen={() => undefined}
       onSaveProfile={() => Promise.resolve()}
     />,
   );
@@ -53,6 +55,19 @@ test("shows text only as text, without images or links", () => {
   const page = render({ sections: { ...inbox.sections, relevant } });
   expect(page).toContain("&lt;img");
   expect(page).not.toMatch(/<img|<a /);
+});
+
+test("says whether WhatsApp opens the chat or only its app", () => {
+  const [message] = relevant.messages;
+  if (!message) throw new Error("There is no example");
+  const page = (opensChat: boolean) => {
+    const section = { total: 1, messages: [{ ...message, opensChat }] };
+    return render({ sections: { ...inbox.sections, relevant: section } });
+  };
+  expect(page(true)).toContain("Open chat in WhatsApp</button>");
+  expect(page(false)).toContain(
+    "Open WhatsApp to find “Family Group”</button>",
+  );
 });
 
 test("low-priority messages are closed but counted", () => {

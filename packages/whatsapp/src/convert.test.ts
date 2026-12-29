@@ -1,6 +1,6 @@
 import { proto, type WAMessage } from "baileys";
 import { expect, test } from "vitest";
-import { toMessage } from "./convert.ts";
+import { toChat, toMessage } from "./convert.ts";
 
 const me = { id: "256000000001:7@s.whatsapp.net", lid: "900:7@lid" };
 const key = {
@@ -138,4 +138,40 @@ test.each([
   ["a group notice", { message: null }],
 ])("ignores %s", (_case, change) => {
   expect(convert(change)).toBeUndefined();
+});
+
+test.each([
+  [
+    "a hidden number that is also given",
+    { remoteJid: "friend@lid", remoteJidAlt: "256000000002@s.whatsapp.net" },
+    "256000000002",
+  ],
+  [
+    "a plain number",
+    { remoteJid: "256000000002@s.whatsapp.net" },
+    "256000000002",
+  ],
+  ["a hidden number", { remoteJid: "friend@lid" }, undefined],
+  [
+    "my own message, where the second address can be mine",
+    {
+      remoteJid: "friend@lid",
+      remoteJidAlt: "256000000001@s.whatsapp.net",
+      fromMe: true,
+    },
+    undefined,
+  ],
+])("keeps a private message from %s", (_case, address, phone) => {
+  const key = { id: "P1", ...address };
+  const received = {
+    key,
+    message: { conversation: "Hello" },
+    pushName: "Joan",
+  };
+  const message = toMessage(received, me);
+  if (!message) throw new Error("The message was not kept");
+  expect(message.content).toEqual({ kind: "text", text: "Hello" });
+  const chat = toChat(message, key);
+  expect(chat.type).toBe("private");
+  expect(chat.phone).toBe(phone);
 });

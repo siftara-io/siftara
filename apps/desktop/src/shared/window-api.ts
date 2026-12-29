@@ -19,6 +19,8 @@ export interface WindowApi {
   /** Starts sorting the messages that have no label yet. */
   sort(): Promise<void>;
   saveProfile(profile: UserProfile): Promise<void>;
+  /** Opens WhatsApp's own app, at the chat of this message when that is possible. */
+  openInWhatsApp(messageId: number): Promise<void>;
   /** Says only that something changed. Returns a function that stops listening. */
   onInboxChange(listener: () => void): () => void;
 }
@@ -30,5 +32,6 @@ export const channels = {
   getInbox: "siftara:get-inbox",
   sort: "siftara:sort",
   saveProfile: "siftara:save-profile",
+  openInWhatsApp: "siftara:open-in-whatsapp",
   inboxChanged: "siftara:inbox-changed",
 } as const;
