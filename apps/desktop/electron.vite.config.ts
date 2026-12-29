@@ -8,6 +8,7 @@ const contentSecurityPolicy = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self'",
+  "font-src 'self'",
 ].join("; ");
 
 /** Applied to builds only: the development server needs inline scripts and a live connection. */

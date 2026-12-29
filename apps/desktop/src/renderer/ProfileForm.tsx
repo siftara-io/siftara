@@ -40,7 +40,7 @@ export function ProfileForm({ profile, onSave }: Props) {
         What matters to you, and what does not
         <textarea
           required
-          rows={5}
+          rows={8}
           maxLength={2000}
           placeholder="For example: I am a teacher in Jinja. I want to see family plans, anything that asks something of me, and changes to events. I do not need greetings, jokes or adverts."
           value={preferences}
@@ -49,8 +49,12 @@ export function ProfileForm({ profile, onSave }: Props) {
           }}
         />
       </label>
-      <button type="submit">Save</button>
-      <p role="status">{result}</p>
+      <button type="submit" className="primary">
+        Save
+      </button>
+      <p role="status" className="quiet">
+        {result}
+      </p>
     </form>
   );
 }
