@@ -4,6 +4,10 @@ The inbox is the main window of the Siftara app. It answers one question: _is th
 
 ```text
 Smart Inbox                          Sorted at 19:00
+Personal
+Grace                                          18:50
+Are you still coming tomorrow?
+
 86 new     3 relevant     5 uncertain     78 low priority
 
 Family Group                                   18:42
@@ -21,6 +25,7 @@ _The messages are invented._
 
 ## What you can do
 
+- Read every personal message as soon as it arrives, without waiting for sorting.
 - Read relevant and uncertain messages, with the reason for each.
 - Open the low-priority list to check nothing was missed.
 - Correct a label. Later runs take corrections into account.

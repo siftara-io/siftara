@@ -9,6 +9,7 @@ const inbox: Inbox = {
   isSorting: false,
   unsorted: 2,
   lastRun: null,
+  personal: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },
 };
 const relevant: InboxSection = {
@@ -20,8 +21,7 @@ const relevant: InboxSection = {
       sender: "Aunt Rose",
       sentAt: 1,
       text: 'Lunch? <img src="https://example.com/x.png"> https://example.com',
-      category: "family",
-      reason: "A family event",
+      why: { category: "family", reason: "A family event" },
       opensChat: false,
     },
   ],
@@ -49,6 +49,20 @@ test("shows a message with its chat, category and reason", () => {
   expect(page).toContain("Family Group");
   expect(page).toContain("Aunt Rose");
   expect(page).toContain("Why (family): A family event");
+});
+
+test("shows personal messages first, without a reason", () => {
+  const [message] = relevant.messages;
+  if (!message) throw new Error("There is no example");
+  const personal = {
+    total: 1,
+    messages: [{ ...message, chat: "Grace", sender: null, why: null }],
+  };
+  const page = render({ personal });
+  expect(page).toContain("Personal (1)");
+  expect(page).toContain("Grace");
+  expect(page).not.toContain("Why (");
+  expect(page.indexOf("Personal (1)")).toBeLessThan(page.indexOf("Relevant"));
 });
 
 test("shows text only as text, without images or links", () => {

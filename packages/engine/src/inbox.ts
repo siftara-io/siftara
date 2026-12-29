@@ -5,7 +5,7 @@ import type { ProfileStore } from "./storage/profile-store.ts";
 import type {
   FinishedRun,
   RunStore,
-  SortedMessage,
+  SavedMessage,
 } from "./storage/run-store.ts";
 import { opensChat } from "./whatsapp-link.ts";
 
@@ -18,8 +18,8 @@ export interface InboxMessage {
   sender: string | null;
   sentAt: number;
   text: string;
-  category: Category;
-  reason: string;
+  /** Null in a private chat, which is always shown and never sorted. */
+  why: { category: Category; reason: string } | null;
   /** Whether WhatsApp can open this very chat, and not only its app. */
   opensChat: boolean;
 }
@@ -35,6 +35,9 @@ export interface Inbox {
   isSorting: boolean;
   unsorted: number;
   lastRun: FinishedRun | null;
+  /** Everything other people sent in private chats. */
+  personal: InboxSection;
+  /** Group messages, by the label they were given. */
   sections: Record<Label, InboxSection>;
 }
 
@@ -45,13 +48,21 @@ export function readInbox(
 ): Inbox {
   const section = (label: Label): InboxSection => ({
     total: runs.countLabelled(label),
-    messages: runs.labelled(label, MOST_SHOWN).map(toInboxMessage),
+    messages: runs
+      .labelled(label, MOST_SHOWN)
+      .map((message) => toInboxMessage(message, message.classification)),
   });
   return {
     profile: profiles.get(),
     isSorting,
     unsorted: runs.countUnsorted(),
     lastRun: runs.lastFinished(),
+    personal: {
+      total: runs.countPersonal(),
+      messages: runs
+        .personal(MOST_SHOWN)
+        .map((message) => toInboxMessage(message, null)),
+    },
     sections: {
       relevant: section("relevant"),
       uncertain: section("uncertain"),
@@ -60,12 +71,10 @@ export function readInbox(
   };
 }
 
-function toInboxMessage({
-  id,
-  message,
-  chat,
-  classification,
-}: SortedMessage): InboxMessage {
+function toInboxMessage(
+  { id, message, chat }: SavedMessage,
+  why: InboxMessage["why"],
+): InboxMessage {
   const isGroup = chat.type === "group";
   return {
     id,
@@ -73,8 +82,7 @@ function toInboxMessage({
     sender: isGroup ? message.senderName : null,
     sentAt: message.sentAt,
     text: readableText(message.content),
-    category: classification.category,
-    reason: classification.reason,
+    why: why && { category: why.category, reason: why.reason },
     opensChat: opensChat(chat),
   };
 }

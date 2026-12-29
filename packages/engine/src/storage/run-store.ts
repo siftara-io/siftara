@@ -17,26 +17,37 @@ export interface FinishedRun {
   error: RunError | null;
 }
 
-export interface UnsortedMessage {
+export interface SavedMessage {
   id: number;
   message: Message;
+  chat: Chat;
+}
+
+export interface UnsortedMessage extends SavedMessage {
   /** Exactly as saved, to notice a change made while it is being sorted. */
   savedContent: string;
-  chat: Chat;
   chatPreference: ChatPreference;
 }
 
-export interface SortedMessage {
-  id: number;
-  message: Message;
-  chat: Chat;
+export interface SortedMessage extends SavedMessage {
   classification: Classification;
 }
 
+/** Private chats are always shown, so only groups are sorted. */
+const PERSONAL = `messages JOIN chats USING (source, chat_id)
+  WHERE type = 'private' AND from_me = 0`;
+
 /** The user's own messages are never sorted, only used to understand the others. */
-const UNSORTED = `from_me = 0 AND NOT EXISTS (
-  SELECT 1 FROM classifications WHERE message_id = messages.id
-)`;
+const UNSORTED = `messages JOIN chats USING (source, chat_id)
+  WHERE type = 'group' AND from_me = 0 AND NOT EXISTS (
+    SELECT 1 FROM classifications WHERE message_id = messages.id
+  )`;
+
+/** Earlier versions also labelled private messages. */
+const LABELLED = `classifications
+  JOIN messages ON messages.id = message_id
+  JOIN chats USING (source, chat_id)
+  WHERE type = 'group' AND label = ?`;
 
 /** Runs, and the labels they gave. */
 export class RunStore {
@@ -78,9 +89,7 @@ export class RunStore {
   }
 
   countUnsorted(): number {
-    const row = this.#db
-      .prepare(`SELECT count(*) AS n FROM messages WHERE ${UNSORTED}`)
-      .get();
+    const row = this.#db.prepare(`SELECT count(*) AS n FROM ${UNSORTED}`).get();
     return Number(row?.["n"]);
   }
 
@@ -89,8 +98,7 @@ export class RunStore {
     const row = this.#db
       .prepare(
         `SELECT messages.*, name, type, phone, preference
-         FROM messages JOIN chats USING (source, chat_id)
-         WHERE ${UNSORTED} ORDER BY sent_at DESC, id DESC LIMIT 1`,
+         FROM ${UNSORTED} ORDER BY sent_at DESC, id DESC LIMIT 1`,
       )
       .get();
     if (!row) return undefined;
@@ -149,7 +157,7 @@ export class RunStore {
 
   countLabelled(label: Label): number {
     const row = this.#db
-      .prepare("SELECT count(*) AS n FROM classifications WHERE label = ?")
+      .prepare(`SELECT count(*) AS n FROM ${LABELLED}`)
       .get(label);
     return Number(row?.["n"]);
   }
@@ -159,10 +167,7 @@ export class RunStore {
     return this.#db
       .prepare(
         `SELECT messages.*, name, type, phone, label, category, reason, confidence, decided_by
-         FROM classifications
-         JOIN messages ON messages.id = message_id
-         JOIN chats USING (source, chat_id)
-         WHERE label = ? ORDER BY sent_at DESC, messages.id DESC LIMIT ?`,
+         FROM ${LABELLED} ORDER BY sent_at DESC, messages.id DESC LIMIT ?`,
       )
       .all(label, limit)
       .map((row) => ({
@@ -170,9 +175,25 @@ export class RunStore {
         classification: toClassification(row),
       }));
   }
+
+  countPersonal(): number {
+    const row = this.#db.prepare(`SELECT count(*) AS n FROM ${PERSONAL}`).get();
+    return Number(row?.["n"]);
+  }
+
+  /** Newest first. */
+  personal(limit: number): SavedMessage[] {
+    return this.#db
+      .prepare(
+        `SELECT messages.*, name, type, phone
+         FROM ${PERSONAL} ORDER BY sent_at DESC, messages.id DESC LIMIT ?`,
+      )
+      .all(limit)
+      .map(toSaved);
+  }
 }
 
-function toSaved(row: Row) {
+function toSaved(row: Row): SavedMessage {
   return { id: Number(row["id"]), message: toMessage(row), chat: toChat(row) };
 }
 

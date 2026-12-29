@@ -1,6 +1,6 @@
 # 3. Sorting messages
 
-At 08:00, 13:00 and 19:00 Kampala time, Siftara sorts everything new.
+At 08:00, 13:00 and 19:00 Kampala time, Siftara sorts every new group message. Personal messages are not sorted: they were sent to you, so the inbox always shows them all.
 
 ```mermaid
 flowchart TD
