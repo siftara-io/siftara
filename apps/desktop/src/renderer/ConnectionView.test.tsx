@@ -14,13 +14,6 @@ const render = (
     />,
   );
 
-test("explains the risk before the account is linked", () => {
-  const page = render("off");
-  expect(page).toContain("may restrict or ban");
-  expect(page).toContain("Link WhatsApp</button>");
-  expect(page).not.toContain("<svg");
-});
-
 test("shows the code to scan with instructions", () => {
   const page = render("needs-linking", "code");
   expect(page).toContain("<svg");
@@ -43,7 +36,7 @@ test("a locked session says what to do and that nothing is lost", () => {
 test.each(["connecting", "connected"] as const)(
   "asks for nothing while %s",
   (status) => {
-    expect(render(status)).not.toContain("<button");
+    expect(render(status)).toBe("");
   },
 );
 

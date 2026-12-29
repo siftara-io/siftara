@@ -23,6 +23,8 @@ Why: a job that matches your preferences
 
 _The messages are invented._
 
+A menu on the side lists personal, relevant, uncertain and low-priority messages with a count for each, so nothing hides unseen. Above the group messages, a bar shows how they divide up, and fills while sorting runs. The window follows the light or dark theme of your Mac, or the one you choose.
+
 ## What you can do
 
 - Read every personal message as soon as it arrives, without waiting for sorting.

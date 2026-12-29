@@ -1,5 +1,5 @@
 import path from "node:path";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, nativeTheme } from "electron";
 import {
   chooseInboxPage,
   isAllowedNavigation,
@@ -29,7 +29,12 @@ async function openInboxWindow(): Promise<void> {
   const window = new BrowserWindow({
     width: 1000,
     height: 720,
+    minWidth: 420,
+    minHeight: 480,
     title: "Siftara",
+    // The page draws up to the top edge, so its theme covers the whole window.
+    titleBarStyle: "hiddenInset",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0c1d22" : "#eef4f6",
     webPreferences: {
       ...secureWebPreferences,
       preload: path.join(import.meta.dirname, "../preload/index.cjs"),
