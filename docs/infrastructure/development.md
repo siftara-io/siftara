@@ -18,6 +18,10 @@ GitHub Actions runs formatting, linting, type checks, tests and the build on eve
 
 ## Releases
 
-For the MVP, updating means pulling the latest `main` and restarting. With the installer, it means replacing the app in Applications; your data is kept separately. `pnpm run package` builds the installer for Apple Silicon into `apps/desktop/dist`, and `pnpm run package:intel` builds the one for Intel Macs. Database changes are applied automatically at startup.
+On a Mac with this repository, `pnpm run update-app` installs Siftara, and updates it when you run it again. From the `main` branch it fetches the latest version, builds it, closes the running copy, replaces the app in Applications and opens it. If the build fails, the installed version stays as it was. Your data is kept outside the app.
+
+Siftara cannot update itself, because macOS accepts that only from an app with a paid Apple signature. See [why it is not signed](../decisions/0007-unsigned-installer.md).
+
+For a Mac without the repository, `pnpm run package` builds the installer for Apple Silicon into `apps/desktop/dist`, and `pnpm run package:intel` builds the one for Intel Macs. Database changes are applied automatically at startup.
 
 See [Contributing](../../CONTRIBUTING.md) for the working rules.
