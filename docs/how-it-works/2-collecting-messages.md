@@ -2,6 +2,8 @@
 
 While Siftara is running, new messages are saved to a database on your computer as they arrive. Nothing is analysed yet.
 
+Just after you link your account, WhatsApp also sends recent history. Siftara keeps the last 3 days of it and drops the rest. This happens only once, so an account linked earlier has to be linked again to get it.
+
 | Content                            | What happens                                           |
 | ---------------------------------- | ------------------------------------------------------ |
 | Private and group text             | Saved                                                  |

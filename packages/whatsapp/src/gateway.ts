@@ -9,6 +9,7 @@ import {
   type WASocket,
 } from "baileys";
 import { isIgnoredChat } from "./convert.ts";
+import { isWantedHistory } from "./history.ts";
 import { reportReceived } from "./receive.ts";
 import { reconnectDelay } from "./reconnect-policy.ts";
 import type { KeyProtector } from "./session/key-protector.ts";
@@ -42,7 +43,7 @@ const socketSettings = {
   // Baileys announces the account as online unless told not to.
   markOnlineOnConnect: false,
   syncFullHistory: false,
-  shouldSyncHistoryMessage: () => false,
+  shouldSyncHistoryMessage: isWantedHistory,
   shouldIgnoreJid: isIgnoredChat,
   // Its log entries can contain names and phone numbers.
   logger: silentLogger,

@@ -5,6 +5,7 @@ import path from "node:path";
 import type { MessageRef, SourceEvents, SourceStatus } from "@siftara/core";
 import {
   DisconnectReason,
+  proto,
   WAMessageStubType,
   type AuthenticationCreds,
   type UserFacingSocketConfig,
@@ -118,11 +119,15 @@ test("offers nothing beyond starting, stopping and marking as read", () => {
   expect(Object.keys(gateway.actions)).toEqual(["markRead"]);
 });
 
-test("connects without appearing online or asking for old messages", async () => {
+test("connects without appearing online or asking for the full history", async () => {
   await gateway.start(events);
   const { config } = currentSocket();
   expect(config.markOnlineOnConnect).toBe(false);
   expect(config.syncFullHistory).toBe(false);
+  const { RECENT, FULL, ON_DEMAND } = proto.Message.HistorySyncType;
+  const isWanted = (syncType: proto.Message.HistorySyncType) =>
+    config.shouldSyncHistoryMessage?.({ syncType });
+  expect([RECENT, FULL, ON_DEMAND].map(isWanted)).toEqual([true, false, false]);
 });
 
 test("shows each code to scan, then reports being connected", async () => {
