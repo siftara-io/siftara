@@ -11,6 +11,7 @@ const inbox: Inbox = {
   unsorted: 2,
   lastRun: null,
   personal: empty,
+  done: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },
 };
 const relevant: InboxSection = {
@@ -37,6 +38,7 @@ const render = (change: Partial<Inbox> = {}, view: View = "relevant") =>
       onSort={() => undefined}
       onOpen={() => undefined}
       onFind={() => Promise.resolve()}
+      onSetDone={() => Promise.resolve()}
       onSaveProfile={() => Promise.resolve()}
     />,
   );
@@ -66,6 +68,27 @@ test("shows personal messages without a reason or sorting", () => {
   const page = render({ personal }, "personal");
   expect(page).toContain("Grace");
   expect(page).not.toContain("A family event");
+  expect(page).not.toContain("Sort now");
+});
+
+test("a message can be marked as done, alone or with the whole list", () => {
+  const page = render({ sections: { ...inbox.sections, relevant } });
+  expect(page).toContain("Done</button>");
+  expect(page).toContain("Mark all as done</button>");
+  expect(render()).not.toContain("Mark all");
+});
+
+test("never offers to mark messages that are not on the screen", () => {
+  const section = { ...relevant, total: 250 };
+  const page = render({ sections: { ...inbox.sections, relevant: section } });
+  expect(page).toContain("Mark these 1 as done</button>");
+  expect(page).not.toContain("Mark all");
+});
+
+test("a done message can only be put back", () => {
+  const page = render({ done: relevant, profile: null }, "done");
+  expect(page).toContain("Put back</button>");
+  expect(page).not.toContain("Mark all");
   expect(page).not.toContain("Sort now");
 });
 

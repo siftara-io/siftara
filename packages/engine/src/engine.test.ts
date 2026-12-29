@@ -31,5 +31,12 @@ test("contacts nobody when no account was ever linked", async () => {
     expect(() => engine.linkTo(id)).toThrow();
     expect(() => engine.searchPhraseOf(id)).toThrow();
   }
+  for (const ids of [1, [], ["1"], [0], Array(101).fill(1)])
+    expect(() => {
+      engine.setDone(ids, true);
+    }).toThrow();
+  expect(() => {
+    engine.setDone([1], "yes");
+  }).toThrow();
   await engine.close();
 });

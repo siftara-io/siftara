@@ -10,6 +10,7 @@ const inbox: Inbox = {
   unsorted: 0,
   lastRun: null,
   personal: section(41),
+  done: section(45),
   sections: {
     relevant: section(42),
     uncertain: section(43),
@@ -30,7 +31,7 @@ const render = (status: ConnectionState["status"]) => {
 
 test("counts every kind of message, so nothing hides unseen", () => {
   const page = render("connected");
-  for (const total of [41, 42, 43, 44])
+  for (const total of [41, 42, 43, 44, 45])
     expect(page).toContain(`>${String(total)}</span>`);
 });
 

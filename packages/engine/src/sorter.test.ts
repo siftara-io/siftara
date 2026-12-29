@@ -185,6 +185,67 @@ test("shows personal messages at once, and leaves only groups to the model", asy
   expect(inbox().personal.total).toBe(2);
 });
 
+test("a done message leaves its list for good, until it is put back", async () => {
+  save("Relevant", 1);
+  await sorterWith(() => Promise.resolve(answer("relevant"))).run(user);
+  const personal = { ...chat, chatId: "personal", type: "private" as const };
+  const hello = messageWith("Hello");
+  hello.ref.chatId = "personal";
+  messages.save(hello, personal);
+  const ids = [
+    ...inbox().sections.relevant.messages,
+    ...inbox().personal.messages,
+  ].map(({ id }) => id);
+  expect(ids).toHaveLength(2);
+
+  runs.setDone(ids, true);
+  // WhatsApp can send the same message again, such as after linking.
+  messages.save(hello, personal);
+  expect(inbox()).toMatchObject({
+    unsorted: 0,
+    personal: { total: 0, messages: [] },
+    sections: { relevant: { total: 0, messages: [] } },
+    done: { total: 2 },
+  });
+  expect(inbox().done.messages).toHaveLength(2);
+
+  runs.setDone(ids, false);
+  expect(inbox()).toMatchObject({
+    personal: { total: 1 },
+    sections: { relevant: { total: 1 } },
+    done: { total: 0, messages: [] },
+  });
+});
+
+test("a done message comes back when it is edited, but not when it is deleted", async () => {
+  const edited = save("Lunch at 1", 1);
+  const deleted = save("Oops", 2);
+  const sorter = sorterWith(() => Promise.resolve(answer("relevant")));
+  await sorter.run(user);
+  runs.setDone(
+    inbox().sections.relevant.messages.map(({ id }) => id),
+    true,
+  );
+  messages.markDeleted(deleted);
+  expect(inbox()).toMatchObject({ unsorted: 0, done: { total: 2 } });
+  messages.edit(edited, { kind: "text", text: "Lunch at 2" });
+  expect(inbox()).toMatchObject({ unsorted: 1, done: { total: 1 } });
+});
+
+test("a done message comes back when it can be decrypted after all", () => {
+  const unreadable = messageWith("", { content: { kind: "undecrypted" } });
+  const personal = { ...chat, type: "private" as const };
+  messages.save(unreadable, personal);
+  runs.setDone([inbox().personal.messages[0]?.id ?? 0], true);
+  messages.save(unreadable, personal);
+  expect(inbox().personal.total).toBe(0);
+  messages.save(
+    { ...unreadable, content: { kind: "text", text: "Hello" } },
+    personal,
+  );
+  expect(inbox().personal.messages[0]?.text).toBe("Hello");
+});
+
 test("a personal message sorted by an earlier version is shown only once", () => {
   messages.save(messageWith("Hello"), { ...chat, type: "private" });
   const runId = runs.start("small", "1");

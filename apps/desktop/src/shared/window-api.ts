@@ -23,6 +23,8 @@ export interface WindowApi {
   openInWhatsApp(messageId: number): Promise<void>;
   /** Copies a few words of this message to search for, and opens WhatsApp's own app. */
   findInWhatsApp(messageId: number): Promise<void>;
+  /** Takes messages out of the lists, or puts them back. WhatsApp is not told. */
+  setDone(messageIds: readonly number[], isDone: boolean): Promise<void>;
   /** Says only that something changed. Returns a function that stops listening. */
   onInboxChange(listener: () => void): () => void;
 }
@@ -36,5 +38,6 @@ export const channels = {
   saveProfile: "siftara:save-profile",
   openInWhatsApp: "siftara:open-in-whatsapp",
   findInWhatsApp: "siftara:find-in-whatsapp",
+  setDone: "siftara:set-done",
   inboxChanged: "siftara:inbox-changed",
 } as const;

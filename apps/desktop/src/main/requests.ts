@@ -32,6 +32,12 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
     }),
   );
   ipcMain.handle(
+    channels.setDone,
+    guard(pageUrl, (messageIds, isDone) => {
+      engine.setDone(messageIds, isDone);
+    }),
+  );
+  ipcMain.handle(
     channels.openInWhatsApp,
     guard(pageUrl, (messageId) => shell.openExternal(engine.linkTo(messageId))),
   );
