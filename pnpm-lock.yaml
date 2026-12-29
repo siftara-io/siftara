@@ -186,37 +186,37 @@ importers:
   .:
     devDependencies:
       '@eslint/js':
-        specifier: ^10.0.1
+        specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@types/node':
-        specifier: ^24.19.5
+        specifier: 24.19.5
         version: 24.19.5
       eslint:
-        specifier: ^10.17.0
+        specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       eslint-config-prettier:
-        specifier: ^10.2.0
+        specifier: 10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       prettier:
-        specifier: ^3.10.3
+        specifier: 3.10.3
         version: 3.10.3
       typescript:
-        specifier: ~6.0.3
+        specifier: 6.0.3
         version: 6.0.3
       typescript-eslint:
-        specifier: ^8.77.0
+        specifier: 8.77.0
         version: 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vite:
-        specifier: ^8.4.5
+        specifier: 8.4.5
         version: 8.4.5(@types/node@24.19.5)(jiti@2.7.0)
       vitest:
-        specifier: ^5.1.2
+        specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))
 
   apps/desktop:
     devDependencies:
       '@fontsource-variable/bricolage-grotesque':
-        specifier: ^6.0.2
+        specifier: 6.0.2
         version: 6.0.2
       '@siftara/core':
         specifier: workspace:*
@@ -225,43 +225,43 @@ importers:
         specifier: workspace:*
         version: link:../../packages/engine
       '@types/react':
-        specifier: ^19.3.4
+        specifier: 19.3.4
         version: 19.3.4
       '@types/react-dom':
-        specifier: ^19.3.0
+        specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
-        specifier: ~6.3.1
+        specifier: 6.3.1
         version: 6.3.1(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))
       electron:
-        specifier: ^45.8.2
+        specifier: 45.8.2
         version: 45.8.2(supports-color@7.2.0)
       electron-builder:
         specifier: 26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@7.2.0)
       electron-vite:
-        specifier: ^6.0.0
+        specifier: 6.0.0
         version: 6.0.0(supports-color@7.2.0)(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))
       playwright-core:
-        specifier: ^1.66.1
+        specifier: 1.66.1
         version: 1.66.1
       react:
-        specifier: ^19.3.1
+        specifier: 19.3.1
         version: 19.3.1
       react-dom:
-        specifier: ^19.3.1
+        specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       uqr:
         specifier: 0.1.3
         version: 0.1.3
       vite:
-        specifier: ^8.4.5
+        specifier: 8.4.5
         version: 8.4.5(@types/node@24.19.5)(jiti@2.7.0)
 
   packages/core:
     dependencies:
       zod:
-        specifier: ^4.6.7
+        specifier: 4.6.7
         version: 4.6.7
 
   packages/engine:
@@ -276,7 +276,7 @@ importers:
         specifier: workspace:*
         version: link:../whatsapp
       zod:
-        specifier: ^4.6.7
+        specifier: 4.6.7
         version: 4.6.7
 
   packages/sqlite: {}

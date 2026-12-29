@@ -6,3 +6,4 @@ allowBuilds:
   baileys: false
   protobufjs: false
   electron-winstaller: false
+saveExact: true
