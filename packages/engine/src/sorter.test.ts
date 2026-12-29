@@ -72,7 +72,7 @@ test("sorts what is new, newest first, and shows it with its reason", async () =
         chat: "Family Group",
         sender: "Aunt Rose",
         text: "Newer",
-        reason: "Because",
+        why: { category: "family", reason: "Because" },
       },
     ],
   });
@@ -148,14 +148,52 @@ test("writes nothing after it is stopped", async () => {
   expect(onProgress).not.toHaveBeenCalled();
 });
 
-test("knows the phone number of a chat, and keeps it", async () => {
+test("knows the phone number of a chat, and keeps it", () => {
   const known = { ...chat, type: "private" as const, phone: "256000000002" };
   messages.save(messageWith("Hello"), known);
   messages.saveChat({ ...chat, type: "private" });
-  await sorterWith(() => Promise.resolve(answer("relevant"))).run(user);
-  const [shown] = inbox().sections.relevant.messages;
+  const [shown] = inbox().personal.messages;
   expect(shown?.opensChat).toBe(true);
   expect(runs.chatOf(shown?.id ?? 0)).toEqual(known);
+});
+
+test("shows personal messages at once, and leaves only groups to the model", async () => {
+  const personal = { ...chat, chatId: "personal", type: "private" as const };
+  const savePersonal = (text: string, sentAt: number, fromMe = false) => {
+    const message = messageWith(text, { sentAt, fromMe });
+    message.ref = { ...message.ref, chatId: "personal", messageId: text };
+    messages.save(message, { ...personal, name: fromMe ? null : "Grace" });
+  };
+  savePersonal("Older", 1);
+  savePersonal("Newer", 2);
+  savePersonal("My own", 3, true);
+  save("In the group", 4);
+  expect(inbox().unsorted).toBe(1);
+  expect(inbox().personal).toMatchObject({
+    total: 2,
+    messages: [
+      { chat: "Grace", sender: null, text: "Newer", why: null },
+      { chat: "Grace", sender: null, text: "Older", why: null },
+    ],
+  });
+
+  const ask = vi.fn(() => Promise.resolve(answer("relevant")));
+  await sorterWith(ask).run(user);
+  expect(ask).toHaveBeenCalledTimes(1);
+  expect(inbox().sections.relevant.total).toBe(1);
+  expect(inbox().personal.total).toBe(2);
+});
+
+test("a personal message sorted by an earlier version is shown only once", () => {
+  messages.save(messageWith("Hello"), { ...chat, type: "private" });
+  const runId = runs.start("small", "1");
+  db.prepare(
+    `INSERT INTO classifications
+       (message_id, run_id, label, category, reason, confidence, decided_by)
+     SELECT id, ?, 'relevant', 'family', 'Because', 1, 'model' FROM messages`,
+  ).run(runId);
+  expect(inbox().personal.total).toBe(1);
+  expect(inbox().sections.relevant).toEqual({ total: 0, messages: [] });
 });
 
 test("remembers what the user said, and replaces it", () => {

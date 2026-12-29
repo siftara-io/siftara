@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function InboxView({ inbox, onSort, onOpen, onSaveProfile }: Props) {
-  const { profile, sections } = inbox;
+  const { profile, personal, sections } = inbox;
   if (!profile)
     return (
       <section>
@@ -25,6 +25,7 @@ export function InboxView({ inbox, onSort, onOpen, onSaveProfile }: Props) {
     );
   return (
     <>
+      <Section title="Personal" section={personal} onOpen={onOpen} />
       <SortingStatus inbox={inbox} onSort={onSort} />
       <Section title="Relevant" section={sections.relevant} onOpen={onOpen} />
       <Section title="Not sure" section={sections.uncertain} onOpen={onOpen} />
@@ -49,7 +50,7 @@ function SortingStatus({ inbox, onSort }: Pick<Props, "inbox" | "onSort">) {
       <p role="status">
         {isSorting
           ? `Sorting… ${String(unsorted)} to go. This takes a few seconds each.`
-          : `${String(unsorted)} new to sort.`}
+          : `Group messages to sort: ${String(unsorted)}.`}
         {lastRun && ` Last sorted at ${formatTime(lastRun.finishedAt)}.`}
       </p>
       {lastRun?.error && !isSorting && (
@@ -109,8 +110,7 @@ function MessageItem({
   message,
   onOpen,
 }: Pick<Props, "onOpen"> & { message: InboxMessage }) {
-  const { id, chat, sender, sentAt, text, category, reason, opensChat } =
-    message;
+  const { id, chat, sender, sentAt, text, why, opensChat } = message;
   return (
     <li>
       <p className="origin">
@@ -118,9 +118,11 @@ function MessageItem({
         {sender && ` · ${sender}`} · {formatTime(sentAt)}
       </p>
       <p className="text">{text}</p>
-      <p className="reason">
-        Why ({category}): {reason}
-      </p>
+      {why && (
+        <p className="reason">
+          Why ({why.category}): {why.reason}
+        </p>
+      )}
       <button
         type="button"
         onClick={() => {
