@@ -29,7 +29,9 @@ Siftara uses [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial
 
 ## Running the project
 
-There is no download yet. To run it from source you need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
+There is no download yet. You need Node.js 24 and pnpm; exact versions are in `.tool-versions`.
+
+`pnpm run update-app` installs Siftara in Applications, and updates it when you run it again. To work on the code:
 
 ```sh
 pnpm install
