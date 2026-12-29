@@ -16,8 +16,8 @@ export function ConnectionView({ connection, onConnect }: Props) {
     case "connected":
       return (
         <p role="status">
-          Connected. Messages that arrive from now on are saved on this Mac and
-          stay unread on your phone.
+          Connected. New messages are saved on this Mac and stay unread on your
+          phone.
         </p>
       );
     case "needs-linking":
@@ -87,6 +87,10 @@ function ScanCode({ code }: { code: string }) {
         </li>
         <li>Scan this code. It changes every so often.</li>
       </ol>
+      <p>
+        WhatsApp then sends your messages from the last 3 days, which can take a
+        few minutes. Older ones are not saved.
+      </p>
       <QrCode value={code} />
     </section>
   );

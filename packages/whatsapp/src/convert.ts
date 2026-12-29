@@ -17,7 +17,7 @@ import {
 } from "baileys";
 import { SOURCE_NAME } from "./source-name.ts";
 
-type Me = Pick<Contact, "id" | "lid">;
+export type Me = Pick<Contact, "id" | "lid">;
 
 /** Arrive like messages, but only act on another message or carry connection details. */
 const notMessages = new Set<string>([
@@ -91,7 +91,7 @@ export function toChat(
   key: WAMessageKey,
 ): Chat {
   const isGroup = isJidGroup(ref.chatId) === true;
-  const phone = isGroup ? undefined : phoneOf(key);
+  const phone = isGroup ? undefined : phoneOfSender(key);
   return {
     source: ref.source,
     chatId: ref.chatId,
@@ -102,7 +102,7 @@ export function toChat(
 }
 
 /** WhatsApp often hides the number behind another address, and then gives it separately. */
-function phoneOf({
+function phoneOfSender({
   remoteJid,
   remoteJidAlt,
   fromMe,
@@ -110,7 +110,11 @@ function phoneOf({
   // In my own messages the second address can be mine.
   const addresses = fromMe ? [remoteJid] : [remoteJid, remoteJidAlt];
   const address = addresses.find((jid) => jid && isPnUser(jid));
-  const number = address && jidDecode(address)?.user;
+  return address ? phoneOf(address) : undefined;
+}
+
+export function phoneOf(address: string): string | undefined {
+  const number = jidDecode(address)?.user;
   return number && /^\d{5,20}$/.test(number) ? number : undefined;
 }
 

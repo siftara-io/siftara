@@ -15,6 +15,7 @@ import {
   toMessage,
   toMessageRef,
 } from "./convert.ts";
+import { reportHistory } from "./history.ts";
 import { SOURCE_NAME } from "./source-name.ts";
 
 /** Passes on what arrives. It is given only the event stream, so it cannot act on the account. */
@@ -49,6 +50,7 @@ export function reportReceived(
     events.onChat({ source, chatId: id, name: subject, type: "group" });
   };
 
+  reportHistory(ev, me, events);
   ev.on("messages.upsert", ({ messages }) => {
     messages.forEach(reportMessage);
   });

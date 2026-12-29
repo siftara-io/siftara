@@ -2,12 +2,15 @@ import path from "node:path";
 import { Engine, startupMessage } from "@siftara/engine";
 import { app, BrowserWindow, dialog, type Tray } from "electron";
 import { channels } from "../shared/window-api.ts";
+import { atMostEvery } from "./at-most-every.ts";
 import { keychain } from "./keychain.ts";
 import { answerRequests } from "./requests.ts";
 import { createTray } from "./tray.ts";
 import { pageUrl, showInboxWindow } from "./window.ts";
 
 const LONGEST_GOODBYE_MS = 3_000;
+/** Thousands of messages can arrive at once just after linking. */
+const INBOX_UPDATE_MS = 300;
 
 // Kept here because the icon disappears if the tray is garbage collected.
 let tray: Tray | undefined;
@@ -50,9 +53,9 @@ function startEngine(): Engine {
     onConnection: (state) => {
       tellWindows(channels.connectionChanged, state);
     },
-    onInboxChange: () => {
+    onInboxChange: atMostEvery(INBOX_UPDATE_MS, () => {
       tellWindows(channels.inboxChanged);
-    },
+    }),
   });
 }
 
