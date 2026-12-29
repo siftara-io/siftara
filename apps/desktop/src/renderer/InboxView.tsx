@@ -9,10 +9,11 @@ import { ProfileForm } from "./ProfileForm.tsx";
 interface Props {
   inbox: Inbox;
   onSort: () => void;
+  onOpen: (messageId: number) => void;
   onSaveProfile: (profile: UserProfile) => Promise<void>;
 }
 
-export function InboxView({ inbox, onSort, onSaveProfile }: Props) {
+export function InboxView({ inbox, onSort, onOpen, onSaveProfile }: Props) {
   const { profile, sections } = inbox;
   if (!profile)
     return (
@@ -25,13 +26,13 @@ export function InboxView({ inbox, onSort, onSaveProfile }: Props) {
   return (
     <>
       <SortingStatus inbox={inbox} onSort={onSort} />
-      <Section title="Relevant" section={sections.relevant} />
-      <Section title="Not sure" section={sections.uncertain} />
+      <Section title="Relevant" section={sections.relevant} onOpen={onOpen} />
+      <Section title="Not sure" section={sections.uncertain} onOpen={onOpen} />
       <details>
         <summary>
           Low priority ({String(sections["low-priority"].total)})
         </summary>
-        <Messages section={sections["low-priority"]} />
+        <Messages section={sections["low-priority"]} onOpen={onOpen} />
       </details>
       <details>
         <summary>What matters to you</summary>
@@ -69,24 +70,32 @@ function SortingStatus({ inbox, onSort }: Pick<Props, "inbox" | "onSort">) {
   );
 }
 
-function Section({ title, section }: { title: string; section: InboxSection }) {
+interface MessagesProps extends Pick<Props, "onOpen"> {
+  section: InboxSection;
+}
+
+function Section({
+  title,
+  section,
+  onOpen,
+}: MessagesProps & { title: string }) {
   return (
     <section>
       <h2>
         {title} ({String(section.total)})
       </h2>
-      <Messages section={section} />
+      <Messages section={section} onOpen={onOpen} />
     </section>
   );
 }
 
-function Messages({ section: { messages, total } }: { section: InboxSection }) {
+function Messages({ section: { messages, total }, onOpen }: MessagesProps) {
   if (messages.length === 0) return <p>Nothing here.</p>;
   return (
     <>
       <ul className="messages">
         {messages.map((message) => (
-          <MessageItem key={message.id} message={message} />
+          <MessageItem key={message.id} message={message} onOpen={onOpen} />
         ))}
       </ul>
       {total > messages.length && (
@@ -96,8 +105,12 @@ function Messages({ section: { messages, total } }: { section: InboxSection }) {
   );
 }
 
-function MessageItem({ message }: { message: InboxMessage }) {
-  const { chat, sender, sentAt, text, category, reason } = message;
+function MessageItem({
+  message,
+  onOpen,
+}: Pick<Props, "onOpen"> & { message: InboxMessage }) {
+  const { id, chat, sender, sentAt, text, category, reason, opensChat } =
+    message;
   return (
     <li>
       <p className="origin">
@@ -108,6 +121,16 @@ function MessageItem({ message }: { message: InboxMessage }) {
       <p className="reason">
         Why ({category}): {reason}
       </p>
+      <button
+        type="button"
+        onClick={() => {
+          onOpen(id);
+        }}
+      >
+        {opensChat
+          ? "Open chat in WhatsApp"
+          : `Open WhatsApp to find “${chat}”`}
+      </button>
     </li>
   );
 }

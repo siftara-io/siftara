@@ -56,6 +56,7 @@ void test(
           "getInbox",
           "onConnection",
           "onInboxChange",
+          "openInWhatsApp",
           "saveProfile",
           "sort",
         ],

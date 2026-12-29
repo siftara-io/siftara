@@ -6,9 +6,12 @@
 | Sort messages                         | Yes, with a model on your computer |
 | Mark messages as read                 | Only the ones you approve          |
 | Send, reply, forward, react or delete | Never                              |
-| Run commands or open other apps       | Never                              |
+| Open WhatsApp's own app               | Only when you click a message      |
+| Run commands or open any other app    | Never                              |
 
 The code enforces these limits. They do not depend on the AI behaving well.
+
+Opening WhatsApp shows you the chat so you can answer there yourself. Siftara never fills in a reply. The link is built by the engine from the saved chat, so neither a message nor the window can choose where it leads. WhatsApp marks a chat as read when you open it, as it always does.
 
 ## Where your messages go
 

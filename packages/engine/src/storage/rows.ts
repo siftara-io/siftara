@@ -14,6 +14,7 @@ export function toChat(row: Row): Chat {
     chatId: row["chat_id"],
     name: row["name"],
     type: row["type"],
+    phone: row["phone"] ?? undefined,
   });
 }
 

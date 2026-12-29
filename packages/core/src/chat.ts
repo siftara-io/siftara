@@ -6,6 +6,11 @@ export const chatSchema = z.strictObject({
   chatId: identifierSchema,
   name: z.string().min(1).nullable(),
   type: z.enum(["private", "group"]),
+  /** Digits only. Known for some private chats, and needed to open them in WhatsApp. */
+  phone: z
+    .string()
+    .regex(/^\d{5,20}$/)
+    .optional(),
 });
 export type Chat = z.infer<typeof chatSchema>;
 

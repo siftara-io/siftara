@@ -5,6 +5,8 @@ import {
   getContentType,
   isJidBroadcast,
   isJidGroup,
+  isPnUser,
+  jidDecode,
   isJidNewsletter,
   jidNormalizedUser,
   WAMessageStubType,
@@ -84,14 +86,32 @@ export function toMessageRef(
 }
 
 /** Group names are not part of messages; they arrive separately. */
-export function toChat({ ref, fromMe, senderName }: Message): Chat {
+export function toChat(
+  { ref, fromMe, senderName }: Message,
+  key: WAMessageKey,
+): Chat {
   const isGroup = isJidGroup(ref.chatId) === true;
+  const phone = isGroup ? undefined : phoneOf(key);
   return {
     source: ref.source,
     chatId: ref.chatId,
     name: isGroup || fromMe ? null : senderName,
     type: isGroup ? "group" : "private",
+    ...(phone && { phone }),
   };
+}
+
+/** WhatsApp often hides the number behind another address, and then gives it separately. */
+function phoneOf({
+  remoteJid,
+  remoteJidAlt,
+  fromMe,
+}: WAMessageKey): string | undefined {
+  // In my own messages the second address can be mine.
+  const addresses = fromMe ? [remoteJid] : [remoteJid, remoteJidAlt];
+  const address = addresses.find((jid) => jid && isPnUser(jid));
+  const number = address && jidDecode(address)?.user;
+  return number && /^\d{5,20}$/.test(number) ? number : undefined;
 }
 
 /** Large protocol numbers arrive as objects, which convert safely through text. */

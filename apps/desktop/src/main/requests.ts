@@ -1,5 +1,5 @@
 import type { Engine } from "@siftara/engine";
-import { ipcMain } from "electron";
+import { ipcMain, shell } from "electron";
 import { channels } from "../shared/window-api.ts";
 
 interface Sender {
@@ -30,6 +30,10 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
     guard(pageUrl, (profile) => {
       engine.saveProfile(profile);
     }),
+  );
+  ipcMain.handle(
+    channels.openInWhatsApp,
+    guard(pageUrl, (messageId) => shell.openExternal(engine.linkTo(messageId))),
   );
 }
 

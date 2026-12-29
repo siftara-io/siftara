@@ -28,7 +28,7 @@ export function reportReceived(
 
   const reportMessage = (received: WAMessage) => {
     const message = toMessage(received, me());
-    if (message) events.onMessage(message, toChat(message));
+    if (message) events.onMessage(message, toChat(message, received.key));
   };
   const reportDeleted = ({ remoteJid, id }: WAMessageKey) => {
     if (!remoteJid || !id || isIgnoredChat(remoteJid)) return;
