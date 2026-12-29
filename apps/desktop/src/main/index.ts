@@ -48,10 +48,17 @@ function startEngine(): Engine {
     folder: path.join(app.getPath("userData"), "private"),
     protector: keychain,
     onConnection: (state) => {
-      for (const window of BrowserWindow.getAllWindows())
-        window.webContents.send(channels.connectionChanged, state);
+      tellWindows(channels.connectionChanged, state);
+    },
+    onInboxChange: () => {
+      tellWindows(channels.inboxChanged);
     },
   });
+}
+
+function tellWindows(channel: string, ...details: unknown[]): void {
+  for (const window of BrowserWindow.getAllWindows())
+    window.webContents.send(channel, ...details);
 }
 
 /** Leaves WhatsApp properly, but never lets that keep the app from quitting. */

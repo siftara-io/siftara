@@ -25,6 +25,7 @@ test("creates a table for every kind of record", () => {
     "messages",
     "read_requests",
     "runs",
+    "user_profile",
   ]);
   db.close();
 });

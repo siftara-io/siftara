@@ -6,12 +6,19 @@ export function collect(
   source: Pick<MessageSource, "start">,
   store: MessageStore,
   onStatus: (status: SourceStatus) => void,
+  onChange: () => void,
 ): Promise<void> {
   return source.start({
     onStatus,
-    onMessage: (message, chat) => void store.save(message, chat),
-    onEdited: (ref, content) => void store.edit(ref, content),
-    onDeleted: (ref) => void store.markDeleted(ref),
+    onMessage: (message, chat) => {
+      if (store.save(message, chat)) onChange();
+    },
+    onEdited: (ref, content) => {
+      if (store.edit(ref, content)) onChange();
+    },
+    onDeleted: (ref) => {
+      if (store.markDeleted(ref)) onChange();
+    },
     onChat: (chat) => {
       store.saveChat(chat);
     },

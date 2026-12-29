@@ -16,8 +16,8 @@ export function ConnectionView({ connection, onConnect }: Props) {
     case "connected":
       return (
         <p role="status">
-          Connected. New messages are being saved on this Mac and stay unread on
-          your phone.
+          Connected. Messages that arrive from now on are saved on this Mac and
+          stay unread on your phone.
         </p>
       );
     case "needs-linking":

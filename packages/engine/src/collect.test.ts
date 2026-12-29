@@ -45,7 +45,13 @@ test("saves what a source reports", async () => {
     return Promise.resolve();
   };
 
-  await collect({ start }, store, (status) => void statuses.push(status));
+  let changes = 0;
+  await collect(
+    { start },
+    store,
+    (status) => void statuses.push(status),
+    () => (changes += 1),
+  );
   const [events] = connected;
   events?.onStatus("connected");
   events?.onMessage(message, chat);
@@ -58,4 +64,5 @@ test("saves what a source reports", async () => {
   expect(store.find(message.ref)?.content).toMatchObject({ text: "Monday" });
   events?.onDeleted(message.ref);
   expect(store.find(message.ref)?.content).toEqual({ kind: "deleted" });
+  expect(changes).toBe(3);
 });

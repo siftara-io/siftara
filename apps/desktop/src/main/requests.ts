@@ -15,19 +15,35 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
     channels.connect,
     guard(pageUrl, () => engine.connect()),
   );
+  ipcMain.handle(
+    channels.getInbox,
+    guard(pageUrl, () => engine.inbox),
+  );
+  ipcMain.handle(
+    channels.sort,
+    guard(pageUrl, () => {
+      engine.sort();
+    }),
+  );
+  ipcMain.handle(
+    channels.saveProfile,
+    guard(pageUrl, (profile) => {
+      engine.saveProfile(profile);
+    }),
+  );
 }
 
-/** Answers only our own page, and hides the details of errors because they could quote messages. */
+/** Answers only our own page and only the input that `work` names, and hides the details of errors because they could quote messages. */
 export function guard<Result>(
   pageUrl: string,
-  work: () => Result | Promise<Result>,
+  work: (...input: unknown[]) => Result | Promise<Result>,
 ) {
   return async (event: Sender, ...input: unknown[]): Promise<Result> => {
     const frame = event.senderFrame;
-    if (frame?.url !== pageUrl || frame.parent || input.length > 0)
+    if (frame?.url !== pageUrl || frame.parent || input.length !== work.length)
       throw new Error("Request refused");
     try {
-      return await work();
+      return await work(...input);
     } catch {
       throw new Error("The request failed");
     }

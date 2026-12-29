@@ -67,4 +67,12 @@ export const migrations: readonly string[] = [
   ) STRICT;
   CREATE INDEX read_requests_by_message ON read_requests (message_id);
   `,
+  `
+  CREATE TABLE user_profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    name TEXT NOT NULL,
+    preferences TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX classifications_by_message ON classifications (message_id);
+  `,
 ];
