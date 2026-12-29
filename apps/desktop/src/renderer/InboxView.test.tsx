@@ -24,6 +24,7 @@ const relevant: InboxSection = {
       text: 'Lunch? <img src="https://example.com/x.png"> https://example.com',
       why: { category: "family", reason: "A family event" },
       opensChat: false,
+      canBeFound: true,
     },
   ],
 };
@@ -35,6 +36,7 @@ const render = (change: Partial<Inbox> = {}, view: View = "relevant") =>
       view={view}
       onSort={() => undefined}
       onOpen={() => undefined}
+      onFind={() => Promise.resolve()}
       onSaveProfile={() => Promise.resolve()}
     />,
   );
@@ -84,17 +86,25 @@ test("shows text only as text, without images or links", () => {
   expect(page).not.toMatch(/<img|<a /);
 });
 
-test("says whether WhatsApp opens the chat or only its app", () => {
-  const [message] = relevant.messages;
-  if (!message) throw new Error("There is no example");
-  const page = (opensChat: boolean) => {
-    const section = { total: 1, messages: [{ ...message, opensChat }] };
-    return render({ sections: { ...inbox.sections, relevant: section } });
-  };
-  expect(page(true)).toContain("Open chat in WhatsApp</button>");
-  expect(page(false)).toContain("Look for “Family Group” there.");
-  expect(page(false)).toContain("Open WhatsApp</button>");
-});
+test.each([
+  ["a person", true, true, ["Open chat in WhatsApp", "Find in WhatsApp"]],
+  ["a photo from a person", true, false, ["Open chat in WhatsApp"]],
+  ["a group", false, true, ["Find in WhatsApp"]],
+  ["a photo in a group", false, false, ["Open WhatsApp"]],
+])(
+  "offers what WhatsApp can do for %s",
+  (_case, opensChat, canBeFound, links) => {
+    const [message] = relevant.messages;
+    if (!message) throw new Error("There is no example");
+    const section = {
+      total: 1,
+      messages: [{ ...message, opensChat, canBeFound }],
+    };
+    const page = render({ sections: { ...inbox.sections, relevant: section } });
+    const shown = [...page.matchAll(/>([^<>]*WhatsApp)<\/button>/g)];
+    expect(shown.map(([, text]) => text)).toEqual(links);
+  },
+);
 
 test.each([
   ["while sorting", { isSorting: true }],

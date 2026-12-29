@@ -154,7 +154,8 @@ test("knows the phone number of a chat, and keeps it", () => {
   messages.saveChat({ ...chat, type: "private" });
   const [shown] = inbox().personal.messages;
   expect(shown?.opensChat).toBe(true);
-  expect(runs.chatOf(shown?.id ?? 0)).toEqual(known);
+  expect(runs.saved(shown?.id ?? 0)?.chat).toEqual(known);
+  expect(shown?.canBeFound).toBe(true);
 });
 
 test("shows personal messages at once, and leaves only groups to the model", async () => {

@@ -453,6 +453,21 @@ button {
   margin-top: 0.55rem;
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+}
+
+.message-foot [role="status"] {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+
+.message-foot [role="status"]:empty {
+  display: none;
+}
+
 .why {
   font-size: 0.85rem;
   color: var(--quiet);

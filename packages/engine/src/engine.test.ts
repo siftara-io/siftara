@@ -27,7 +27,9 @@ test("contacts nobody when no account was ever linked", async () => {
   expect(() => {
     engine.saveProfile({ name: "", preferences: "Family" });
   }).toThrow();
-  for (const id of [1, "1", "whatsapp://send?phone=1"])
+  for (const id of [1, "1", "whatsapp://send?phone=1"]) {
     expect(() => engine.linkTo(id)).toThrow();
+    expect(() => engine.searchPhraseOf(id)).toThrow();
+  }
   await engine.close();
 });
