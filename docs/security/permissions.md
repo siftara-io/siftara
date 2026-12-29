@@ -7,11 +7,12 @@
 | Mark messages as read                 | Only the ones you approve          |
 | Send, reply, forward, react or delete | Never                              |
 | Open WhatsApp's own app               | Only when you click a message      |
+| Copy words from a message             | Only when you click to find it     |
 | Run commands or open any other app    | Never                              |
 
 The code enforces these limits. They do not depend on the AI behaving well.
 
-Opening WhatsApp shows you the chat so you can answer there yourself. Siftara never fills in a reply. The link is built by the engine from the saved chat, so neither a message nor the window can choose where it leads. WhatsApp marks a chat as read when you open it, as it always does.
+Opening WhatsApp shows you the chat so you can answer there yourself. Siftara never fills in a reply. The link is built by the engine from the saved chat, so neither a message nor the window can choose where it leads. **Find in WhatsApp** copies a few words of that one message, for you to paste into WhatsApp's search. They stay on the clipboard until you copy something else, so a clipboard app or your other Apple devices may see them. WhatsApp marks a chat as read when you open it, as it always does.
 
 ## Where your messages go
 

@@ -33,6 +33,7 @@ export function App() {
           view={view}
           onSort={() => void window.siftara.sort()}
           onOpen={(id) => void window.siftara.openInWhatsApp(id)}
+          onFind={(id) => window.siftara.findInWhatsApp(id)}
           onSaveProfile={(profile) => window.siftara.saveProfile(profile)}
         />
       </main>

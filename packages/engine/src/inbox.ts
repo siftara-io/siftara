@@ -7,6 +7,7 @@ import type {
   RunStore,
   SavedMessage,
 } from "./storage/run-store.ts";
+import { searchPhrase } from "./search-phrase.ts";
 import { opensChat } from "./whatsapp-link.ts";
 
 const MOST_SHOWN = 100;
@@ -22,6 +23,8 @@ export interface InboxMessage {
   why: { category: Category; reason: string } | null;
   /** Whether WhatsApp can open this very chat, and not only its app. */
   opensChat: boolean;
+  /** Whether it has words that WhatsApp's search can find. */
+  canBeFound: boolean;
 }
 
 export interface InboxSection {
@@ -84,5 +87,6 @@ function toInboxMessage(
     text: readableText(message.content),
     why: why && { category: why.category, reason: why.reason },
     opensChat: opensChat(chat),
+    canBeFound: searchPhrase(message.content) !== null,
   };
 }

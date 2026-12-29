@@ -52,6 +52,7 @@ void test(
       [
         [
           "connect",
+          "findInWhatsApp",
           "getConnection",
           "getInbox",
           "onConnection",

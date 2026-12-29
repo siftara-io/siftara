@@ -107,14 +107,15 @@ export class RunStore {
     return { ...toSaved(row), savedContent, chatPreference };
   }
 
-  chatOf(messageId: number): Chat | undefined {
+  saved(messageId: number): SavedMessage | undefined {
     const row = this.#db
       .prepare(
-        `SELECT chats.* FROM chats JOIN messages USING (source, chat_id)
+        `SELECT messages.*, name, type, phone
+         FROM messages JOIN chats USING (source, chat_id)
          WHERE messages.id = ?`,
       )
       .get(messageId);
-    return row && toChat(row);
+    return row && toSaved(row);
   }
 
   /** The messages just before this one in its chat, oldest first. */

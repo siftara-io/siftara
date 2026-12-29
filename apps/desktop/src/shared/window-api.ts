@@ -21,6 +21,8 @@ export interface WindowApi {
   saveProfile(profile: UserProfile): Promise<void>;
   /** Opens WhatsApp's own app, at the chat of this message when that is possible. */
   openInWhatsApp(messageId: number): Promise<void>;
+  /** Copies a few words of this message to search for, and opens WhatsApp's own app. */
+  findInWhatsApp(messageId: number): Promise<void>;
   /** Says only that something changed. Returns a function that stops listening. */
   onInboxChange(listener: () => void): () => void;
 }
@@ -33,5 +35,6 @@ export const channels = {
   sort: "siftara:sort",
   saveProfile: "siftara:save-profile",
   openInWhatsApp: "siftara:open-in-whatsapp",
+  findInWhatsApp: "siftara:find-in-whatsapp",
   inboxChanged: "siftara:inbox-changed",
 } as const;

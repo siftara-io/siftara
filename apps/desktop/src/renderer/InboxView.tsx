@@ -9,6 +9,7 @@ interface Props {
   view: View;
   onSort: () => void;
   onOpen: (messageId: number) => void;
+  onFind: (messageId: number) => Promise<void>;
   onSaveProfile: (profile: UserProfile) => Promise<void>;
 }
 
@@ -17,6 +18,7 @@ export function InboxView({
   view,
   onSort,
   onOpen,
+  onFind,
   onSaveProfile,
 }: Props) {
   const { profile } = inbox;
@@ -47,6 +49,7 @@ export function InboxView({
         section={sectionOf(inbox, view)}
         empty={empty}
         onOpen={onOpen}
+        onFind={onFind}
       />
     </>
   );

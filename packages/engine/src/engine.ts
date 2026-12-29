@@ -11,11 +11,12 @@ import { LocalModel } from "./classify/local-model.ts";
 import { collect } from "./collect.ts";
 import { Connection, type ConnectionState } from "./connection.ts";
 import { readInbox, type Inbox } from "./inbox.ts";
+import { searchPhrase } from "./search-phrase.ts";
 import { Sorter } from "./sorter.ts";
 import { openDatabase } from "./storage/database.ts";
 import { MessageStore } from "./storage/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
-import { RunStore } from "./storage/run-store.ts";
+import { RunStore, type SavedMessage } from "./storage/run-store.ts";
 import { whatsAppLink } from "./whatsapp-link.ts";
 
 /** The best one measured so far with `pnpm accuracy`. Issue #11 settles the choice. */
@@ -100,9 +101,20 @@ export class Engine {
 
   /** Where WhatsApp's own app can answer this message. Built here, so the window cannot choose it. */
   linkTo(messageId: unknown): string {
-    const chat = this.#runs.chatOf(z.int().positive().parse(messageId));
-    if (!chat) throw new Error("This message is not known");
-    return whatsAppLink(chat);
+    return whatsAppLink(this.#saved(messageId).chat);
+  }
+
+  /** What to look for in WhatsApp's search. Chosen here, so the window cannot decide what is copied. */
+  searchPhraseOf(messageId: unknown): string {
+    const phrase = searchPhrase(this.#saved(messageId).message.content);
+    if (phrase === null) throw new Error("This message has no words");
+    return phrase;
+  }
+
+  #saved(messageId: unknown): SavedMessage {
+    const saved = this.#runs.saved(z.int().positive().parse(messageId));
+    if (!saved) throw new Error("This message is not known");
+    return saved;
   }
 
   async close(): Promise<void> {

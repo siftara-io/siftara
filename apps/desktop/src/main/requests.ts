@@ -1,5 +1,5 @@
-import type { Engine } from "@siftara/engine";
-import { ipcMain, shell } from "electron";
+import { WHATSAPP_APP, type Engine } from "@siftara/engine";
+import { clipboard, ipcMain, shell } from "electron";
 import { channels } from "../shared/window-api.ts";
 
 interface Sender {
@@ -34,6 +34,13 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
   ipcMain.handle(
     channels.openInWhatsApp,
     guard(pageUrl, (messageId) => shell.openExternal(engine.linkTo(messageId))),
+  );
+  ipcMain.handle(
+    channels.findInWhatsApp,
+    guard(pageUrl, async (messageId) => {
+      await clipboard.writeText(engine.searchPhraseOf(messageId));
+      await shell.openExternal(WHATSAPP_APP);
+    }),
   );
 }
 
