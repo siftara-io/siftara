@@ -22,6 +22,12 @@ test.each([
   expect(work).not.toHaveBeenCalled();
 });
 
+test("passes on the input that is expected", async () => {
+  const answer = guard(page, (input) => input);
+  await expect(answer(from(page), "input")).resolves.toBe("input");
+  await expect(answer(from(page))).rejects.toThrow("Request refused");
+});
+
 test("refuses unexpected input", async () => {
   const work = vi.fn();
   const answer = guard(page, work);

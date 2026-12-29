@@ -1,4 +1,5 @@
 import type { Message } from "@siftara/core";
+import { readableText } from "../readable-text.ts";
 import type { ClassificationInput, UserProfile } from "./input.ts";
 
 /** Saved with each run. Change it whenever the wording below changes. */
@@ -6,7 +7,7 @@ export const PROMPT_VERSION = "1";
 
 const LONGEST_TEXT = 4_000;
 const LONGEST_CONTEXT_TEXT = 500;
-const CONTEXT_MESSAGES = 6;
+export const CONTEXT_MESSAGES = 6;
 
 export interface PromptMessage {
   role: "system" | "user";
@@ -58,18 +59,5 @@ Answer with:
 
 function describe(message: Message, user: UserProfile, longest: number) {
   const from = message.fromMe ? user.name : message.senderName;
-  return { from, text: textOf(message).slice(0, longest) };
-}
-
-function textOf({ content }: Message): string {
-  switch (content.kind) {
-    case "text":
-      return content.text;
-    case "media":
-      return `[${content.mediaType}] ${content.caption ?? ""}`.trim();
-    case "unsupported":
-      return `[${content.description}]`;
-    default:
-      return `[${content.kind}]`;
-  }
+  return { from, text: readableText(message.content).slice(0, longest) };
 }

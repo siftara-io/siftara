@@ -1,0 +1,122 @@
+import type {
+  Inbox,
+  InboxMessage,
+  InboxSection,
+  UserProfile,
+} from "../shared/window-api.ts";
+import { ProfileForm } from "./ProfileForm.tsx";
+
+interface Props {
+  inbox: Inbox;
+  onSort: () => void;
+  onSaveProfile: (profile: UserProfile) => Promise<void>;
+}
+
+export function InboxView({ inbox, onSort, onSaveProfile }: Props) {
+  const { profile, sections } = inbox;
+  if (!profile)
+    return (
+      <section>
+        <h2>What matters to you?</h2>
+        <p>Siftara uses this to choose what to show. It stays on this Mac.</p>
+        <ProfileForm profile={null} onSave={onSaveProfile} />
+      </section>
+    );
+  return (
+    <>
+      <SortingStatus inbox={inbox} onSort={onSort} />
+      <Section title="Relevant" section={sections.relevant} />
+      <Section title="Not sure" section={sections.uncertain} />
+      <details>
+        <summary>
+          Low priority ({String(sections["low-priority"].total)})
+        </summary>
+        <Messages section={sections["low-priority"]} />
+      </details>
+      <details>
+        <summary>What matters to you</summary>
+        <ProfileForm profile={profile} onSave={onSaveProfile} />
+      </details>
+    </>
+  );
+}
+
+function SortingStatus({ inbox, onSort }: Pick<Props, "inbox" | "onSort">) {
+  const { isSorting, unsorted, lastRun } = inbox;
+  return (
+    <section>
+      <p role="status">
+        {isSorting
+          ? `Sorting… ${String(unsorted)} to go. This takes a few seconds each.`
+          : `${String(unsorted)} new to sort.`}
+        {lastRun && ` Last sorted at ${formatTime(lastRun.finishedAt)}.`}
+      </p>
+      {lastRun?.error && !isSorting && (
+        <p role="alert" className="warning">
+          {lastRun.error === "model-unavailable"
+            ? "Sorting stopped because the model did not answer. Open Ollama, then sort again."
+            : "Sorting stopped because of a problem in Siftara. Try again."}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={onSort}
+        disabled={isSorting || unsorted === 0}
+      >
+        Sort now
+      </button>
+    </section>
+  );
+}
+
+function Section({ title, section }: { title: string; section: InboxSection }) {
+  return (
+    <section>
+      <h2>
+        {title} ({String(section.total)})
+      </h2>
+      <Messages section={section} />
+    </section>
+  );
+}
+
+function Messages({ section: { messages, total } }: { section: InboxSection }) {
+  if (messages.length === 0) return <p>Nothing here.</p>;
+  return (
+    <>
+      <ul className="messages">
+        {messages.map((message) => (
+          <MessageItem key={message.id} message={message} />
+        ))}
+      </ul>
+      {total > messages.length && (
+        <p>Showing the newest {String(messages.length)}.</p>
+      )}
+    </>
+  );
+}
+
+function MessageItem({ message }: { message: InboxMessage }) {
+  const { chat, sender, sentAt, text, category, reason } = message;
+  return (
+    <li>
+      <p className="origin">
+        <strong>{chat}</strong>
+        {sender && ` · ${sender}`} · {formatTime(sentAt)}
+      </p>
+      <p className="text">{text}</p>
+      <p className="reason">
+        Why ({category}): {reason}
+      </p>
+    </li>
+  );
+}
+
+const formatTime = (time: number) =>
+  new Date(time).toLocaleString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });

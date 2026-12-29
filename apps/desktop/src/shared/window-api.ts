@@ -1,6 +1,12 @@
-import type { ConnectionState } from "@siftara/engine";
+import type { ConnectionState, Inbox, UserProfile } from "@siftara/engine";
 
-export type { ConnectionState };
+export type {
+  ConnectionState,
+  Inbox,
+  InboxMessage,
+  InboxSection,
+  UserProfile,
+} from "@siftara/engine";
 
 /** Everything the window can ask for. Adding to this list widens what a compromised page could do. */
 export interface WindowApi {
@@ -9,10 +15,20 @@ export interface WindowApi {
   connect(): Promise<void>;
   /** Returns a function that stops listening. */
   onConnection(listener: (state: ConnectionState) => void): () => void;
+  getInbox(): Promise<Inbox>;
+  /** Starts sorting the messages that have no label yet. */
+  sort(): Promise<void>;
+  saveProfile(profile: UserProfile): Promise<void>;
+  /** Says only that something changed. Returns a function that stops listening. */
+  onInboxChange(listener: () => void): () => void;
 }
 
 export const channels = {
   getConnection: "siftara:get-connection",
   connect: "siftara:connect",
   connectionChanged: "siftara:connection-changed",
+  getInbox: "siftara:get-inbox",
+  sort: "siftara:sort",
+  saveProfile: "siftara:save-profile",
+  inboxChanged: "siftara:inbox-changed",
 } as const;

@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import {
   channels,
   type ConnectionState,
+  type Inbox,
   type WindowApi,
 } from "../shared/window-api.ts";
 
@@ -16,6 +17,17 @@ const api: WindowApi = {
     };
     ipcRenderer.on(channels.connectionChanged, pass);
     return () => ipcRenderer.off(channels.connectionChanged, pass);
+  },
+  getInbox: () => ipcRenderer.invoke(channels.getInbox) as Promise<Inbox>,
+  sort: () => ipcRenderer.invoke(channels.sort) as Promise<void>,
+  saveProfile: (profile) =>
+    ipcRenderer.invoke(channels.saveProfile, profile) as Promise<void>,
+  onInboxChange: (listener) => {
+    const pass = () => {
+      listener();
+    };
+    ipcRenderer.on(channels.inboxChanged, pass);
+    return () => ipcRenderer.off(channels.inboxChanged, pass);
   },
 };
 

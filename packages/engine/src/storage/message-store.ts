@@ -1,17 +1,14 @@
-import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
-import {
-  chatSchema,
-  messageSchema,
-  type Chat,
-  type DeletedMessageRef,
-  type Message,
-  type MessageContent,
-  type MessageRef,
-  type SourceName,
+import type { DatabaseSync } from "node:sqlite";
+import type {
+  Chat,
+  DeletedMessageRef,
+  Message,
+  MessageContent,
+  MessageRef,
+  SourceName,
 } from "@siftara/core";
 import { inTransaction } from "@siftara/sqlite";
-
-type Row = Record<string, SQLOutputValue>;
+import { toChat, toMessage } from "./rows.ts";
 
 export class MessageStore {
   readonly #db: DatabaseSync;
@@ -132,32 +129,4 @@ export class MessageStore {
       );
     return changes === 1;
   }
-}
-
-function toChat(row: Row): Chat {
-  return chatSchema.parse({
-    source: row["source"],
-    chatId: row["chat_id"],
-    name: row["name"],
-    type: row["type"],
-  });
-}
-
-function toMessage(row: Row): Message {
-  return messageSchema.parse({
-    ref: {
-      source: row["source"],
-      chatId: row["chat_id"],
-      senderId: row["sender_id"],
-      messageId: row["external_id"],
-    },
-    senderName: row["sender_name"],
-    sentAt: row["sent_at"],
-    fromMe: row["from_me"] === 1,
-    content: JSON.parse(String(row["content"])) as unknown,
-    replyToMessageId: row["reply_to_external_id"],
-    mentionsMe: row["mentions_me"] === 1,
-    repliesToMe: row["replies_to_me"] === 1,
-    isRead: row["is_read"] === 1,
-  });
 }

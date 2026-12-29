@@ -6,7 +6,7 @@
 }
 
 main {
-  max-width: 34rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 2rem 1.25rem;
 }
@@ -27,4 +27,47 @@ button {
   width: min(100%, 18rem);
   background: #fff;
   fill: #000;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+}
+
+.messages li {
+  border-top: 1px solid #8884;
+  padding: 0.75rem 0;
+}
+
+.messages p {
+  margin: 0;
+}
+
+.origin,
+.reason {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+input,
+textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
+summary {
+  cursor: pointer;
+  margin: 1rem 0;
 }

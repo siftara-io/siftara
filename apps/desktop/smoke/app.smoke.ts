@@ -49,7 +49,19 @@ void test(
         typeof Reflect.get(globalThis, "require"),
         typeof Reflect.get(globalThis, "process"),
       ]),
-      [["connect", "getConnection", "onConnection"], "undefined", "undefined"],
+      [
+        [
+          "connect",
+          "getConnection",
+          "getInbox",
+          "onConnection",
+          "onInboxChange",
+          "saveProfile",
+          "sort",
+        ],
+        "undefined",
+        "undefined",
+      ],
     );
 
     await window.close();

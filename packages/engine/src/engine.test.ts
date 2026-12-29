@@ -11,6 +11,7 @@ test("contacts nobody when no account was ever linked", async () => {
     folder,
     protector: { protect: neverUsed, unprotect: neverUsed },
     onConnection: () => undefined,
+    onInboxChange: () => undefined,
   });
   onTestFinished(() => {
     rmSync(folder, { recursive: true });
@@ -19,5 +20,12 @@ test("contacts nobody when no account was ever linked", async () => {
   expect(engine.connection.status).toBe("off");
   await engine.connect();
   expect(engine.connection.status).toBe("locked");
+  expect(engine.inbox).toMatchObject({ profile: null, unsorted: 0 });
+  expect(() => {
+    engine.sort();
+  }).toThrow();
+  expect(() => {
+    engine.saveProfile({ name: "", preferences: "Family" });
+  }).toThrow();
   await engine.close();
 });
