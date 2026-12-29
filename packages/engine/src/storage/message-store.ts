@@ -31,13 +31,14 @@ export class MessageStore {
     });
   }
 
-  /** Returns false if the message is unknown or was deleted. */
+  /** Returns false if the message is unknown or was deleted. New words bring back a message that was done. */
   edit(ref: MessageRef, content: MessageContent): boolean {
     return this.#replaceContent(
       content,
       `source = ? AND chat_id = ? AND sender_id = ? AND external_id = ?
        AND content ->> 'kind' <> 'deleted'`,
       [ref.source, ref.chatId, ref.senderId, ref.messageId],
+      "content = ?, done_at = NULL",
     );
   }
 
@@ -55,6 +56,7 @@ export class MessageStore {
     content: MessageContent,
     condition: string,
     values: string[],
+    change = "content = ?",
   ): boolean {
     return inTransaction(this.#db, () => {
       this.#db
@@ -64,7 +66,7 @@ export class MessageStore {
         )
         .run(...values);
       const { changes } = this.#db
-        .prepare(`UPDATE messages SET content = ? WHERE ${condition}`)
+        .prepare(`UPDATE messages SET ${change} WHERE ${condition}`)
         .run(JSON.stringify(content), ...values);
       return changes > 0;
     });
@@ -110,7 +112,8 @@ export class MessageStore {
            SET content = excluded.content,
                reply_to_external_id = excluded.reply_to_external_id,
                mentions_me = excluded.mentions_me,
-               replies_to_me = excluded.replies_to_me
+               replies_to_me = excluded.replies_to_me,
+               done_at = NULL
            WHERE content ->> 'kind' = 'undecrypted'
              AND excluded.content ->> 'kind' <> 'undecrypted'`,
       )

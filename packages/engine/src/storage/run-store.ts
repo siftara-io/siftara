@@ -8,6 +8,7 @@ import {
   type Label,
   type Message,
 } from "@siftara/core";
+import { inTransaction } from "@siftara/sqlite";
 import { toChat, toMessage, type Row } from "./rows.ts";
 
 export type RunError = "model-unavailable" | "failed";
@@ -35,11 +36,11 @@ export interface SortedMessage extends SavedMessage {
 
 /** Private chats are always shown, so only groups are sorted. */
 const PERSONAL = `messages JOIN chats USING (source, chat_id)
-  WHERE type = 'private' AND from_me = 0`;
+  WHERE type = 'private' AND from_me = 0 AND done_at IS NULL`;
 
 /** The user's own messages are never sorted, only used to understand the others. */
 const UNSORTED = `messages JOIN chats USING (source, chat_id)
-  WHERE type = 'group' AND from_me = 0 AND NOT EXISTS (
+  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL AND NOT EXISTS (
     SELECT 1 FROM classifications WHERE message_id = messages.id
   )`;
 
@@ -47,7 +48,7 @@ const UNSORTED = `messages JOIN chats USING (source, chat_id)
 const LABELLED = `classifications
   JOIN messages ON messages.id = message_id
   JOIN chats USING (source, chat_id)
-  WHERE type = 'group' AND label = ?`;
+  WHERE type = 'group' AND label = ? AND done_at IS NULL`;
 
 /** Runs, and the labels they gave. */
 export class RunStore {
@@ -175,6 +176,37 @@ export class RunStore {
         ...toSaved(row),
         classification: toClassification(row),
       }));
+  }
+
+  /** Only for the user's own lists. Nothing changes in WhatsApp. */
+  setDone(messageIds: readonly number[], isDone: boolean): void {
+    const update = this.#db.prepare(
+      "UPDATE messages SET done_at = ? WHERE id = ?",
+    );
+    const doneAt = isDone ? Date.now() : null;
+    inTransaction(this.#db, () => {
+      for (const id of messageIds) update.run(doneAt, id);
+    });
+  }
+
+  countDone(): number {
+    const row = this.#db
+      .prepare("SELECT count(*) AS n FROM messages WHERE done_at IS NOT NULL")
+      .get();
+    return Number(row?.["n"]);
+  }
+
+  /** The last one marked comes first. */
+  done(limit: number): SavedMessage[] {
+    return this.#db
+      .prepare(
+        `SELECT messages.*, name, type, phone
+         FROM messages JOIN chats USING (source, chat_id)
+         WHERE done_at IS NOT NULL
+         ORDER BY done_at DESC, sent_at DESC, messages.id DESC LIMIT ?`,
+      )
+      .all(limit)
+      .map(toSaved);
   }
 
   countPersonal(): number {

@@ -76,4 +76,5 @@ export const migrations: readonly string[] = [
   CREATE INDEX classifications_by_message ON classifications (message_id);
   `,
   "ALTER TABLE chats ADD COLUMN phone TEXT",
+  "ALTER TABLE messages ADD COLUMN done_at INTEGER",
 ];

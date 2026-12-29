@@ -11,37 +11,42 @@ interface Props {
   empty: string;
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
+  /** Whether this is the list of done messages. */
+  isDone: boolean;
+  onSetDone: (messageIds: readonly number[], isDone: boolean) => void;
 }
 
 export function MessageList({
   section: { messages, total },
   empty,
-  onOpen,
-  onFind,
+  ...actions
 }: Props) {
   if (messages.length === 0) return <p className="empty">{empty}</p>;
   return (
     <>
       <ul className="messages">
         {messages.map((message) => (
-          <MessageItem
-            key={message.id}
-            message={message}
-            onOpen={onOpen}
-            onFind={onFind}
-          />
+          <MessageItem key={message.id} message={message} {...actions} />
         ))}
       </ul>
       {total > messages.length && (
-        <p className="quiet">Showing the newest {messages.length}.</p>
+        <p className="quiet">
+          Showing {messages.length} of {total}.
+        </p>
       )}
     </>
   );
 }
 
-type ItemProps = Pick<Props, "onOpen" | "onFind"> & { message: InboxMessage };
+type ItemProps = Omit<Props, "section" | "empty"> & { message: InboxMessage };
 
-function MessageItem({ message, onOpen, onFind }: ItemProps) {
+function MessageItem({
+  message,
+  isDone,
+  onSetDone,
+  onOpen,
+  onFind,
+}: ItemProps) {
   const { chat, sender, sentAt, text, why } = message;
   return (
     <li>
@@ -56,6 +61,16 @@ function MessageItem({ message, onOpen, onFind }: ItemProps) {
           <strong>{chat}</strong>
           {sender && <span className="quiet">{sender}</span>}
           <time className="quiet">{formatTime(sentAt)}</time>
+          <button
+            type="button"
+            className="secondary"
+            aria-label={`${isDone ? "Put back" : "Done"}: ${chat}, ${formatTime(sentAt)}`}
+            onClick={() => {
+              onSetDone([message.id], !isDone);
+            }}
+          >
+            {isDone ? "Put back" : "Done"}
+          </button>
         </p>
         <MessageText text={text} />
         <div className="message-foot">
@@ -76,7 +91,7 @@ function WhatsAppLinks({
   message: { id, chat, opensChat, canBeFound },
   onOpen,
   onFind,
-}: ItemProps) {
+}: Pick<ItemProps, "message" | "onOpen" | "onFind">) {
   const [result, setResult] = useState("");
   const find = () => {
     onFind(id).then(

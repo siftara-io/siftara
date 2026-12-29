@@ -34,6 +34,7 @@ export function App() {
           onSort={() => void window.siftara.sort()}
           onOpen={(id) => void window.siftara.openInWhatsApp(id)}
           onFind={(id) => window.siftara.findInWhatsApp(id)}
+          onSetDone={(ids, isDone) => window.siftara.setDone(ids, isDone)}
           onSaveProfile={(profile) => window.siftara.saveProfile(profile)}
         />
       </main>

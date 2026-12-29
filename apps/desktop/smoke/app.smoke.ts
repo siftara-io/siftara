@@ -59,6 +59,7 @@ void test(
           "onInboxChange",
           "openInWhatsApp",
           "saveProfile",
+          "setDone",
           "sort",
         ],
         "undefined",

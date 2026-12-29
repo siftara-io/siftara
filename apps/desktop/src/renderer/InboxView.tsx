@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { Inbox, UserProfile } from "../shared/window-api.ts";
+import { DoneNotice, type DoneChange } from "./DoneNotice.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { ProfileForm } from "./ProfileForm.tsx";
 import { SiftBar } from "./SiftBar.tsx";
@@ -10,6 +12,7 @@ interface Props {
   onSort: () => void;
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
+  onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
   onSaveProfile: (profile: UserProfile) => Promise<void>;
 }
 
@@ -19,11 +22,14 @@ export function InboxView({
   onSort,
   onOpen,
   onFind,
+  onSetDone,
   onSaveProfile,
 }: Props) {
+  const [lastChange, setLastChange] = useState<DoneChange>();
   const { profile } = inbox;
+  const isAboutGroups = view !== "personal" && view !== "done";
   // Groups cannot be sorted before this is known. Personal messages need no sorting.
-  if (view === "profile" || (view !== "personal" && !profile))
+  if (view === "profile" || (isAboutGroups && !profile))
     return (
       <>
         <header>
@@ -37,19 +43,56 @@ export function InboxView({
       </>
     );
   const { title, about, empty } = viewText[view];
+  const section = sectionOf(inbox, view);
+  const isDoneView = view === "done";
+  const setDone = (ids: readonly number[], isDone: boolean) => {
+    onSetDone(ids, isDone).then(
+      () => {
+        setLastChange({ ids, isDone, failed: false });
+      },
+      () => {
+        setLastChange({ ids, isDone, failed: true });
+      },
+    );
+  };
   return (
     <>
       <header>
         <h2>{title}</h2>
         <p>{about}</p>
+        {!isDoneView && section.messages.length > 0 && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              // Only what is on the screen, so nothing disappears unseen.
+              setDone(
+                section.messages.map(({ id }) => id),
+                true,
+              );
+            }}
+          >
+            {section.total > section.messages.length
+              ? `Mark these ${String(section.messages.length)} as done`
+              : "Mark all as done"}
+          </button>
+        )}
       </header>
-      {view !== "personal" && <SiftBar inbox={inbox} onSort={onSort} />}
+      {isAboutGroups && <SiftBar inbox={inbox} onSort={onSort} />}
       <MessageList
         key={view}
-        section={sectionOf(inbox, view)}
+        section={section}
+        isDone={isDoneView}
         empty={empty}
         onOpen={onOpen}
         onFind={onFind}
+        onSetDone={setDone}
+      />
+      <DoneNotice
+        change={lastChange}
+        onUndo={({ ids, isDone }) => {
+          setDone(ids, !isDone);
+        }}
       />
     </>
   );

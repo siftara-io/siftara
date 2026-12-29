@@ -6,6 +6,7 @@ export const messageViews = [
   "relevant",
   "uncertain",
   "low-priority",
+  "done",
 ] as const;
 export type MessageView = (typeof messageViews)[number];
 export type View = MessageView | "profile";
@@ -17,12 +18,12 @@ export const viewText: Record<
   personal: {
     title: "Personal",
     about: "Everything people sent to you directly.",
-    empty: "Personal messages appear here as soon as they arrive.",
+    empty: "Nothing to deal with. New ones appear as soon as they arrive.",
   },
   relevant: {
     title: "Relevant",
     about: "Group messages that fit what matters to you.",
-    empty: "No group message has been marked relevant yet.",
+    empty: "Nothing to deal with.",
   },
   uncertain: {
     title: "Not sure",
@@ -32,10 +33,17 @@ export const viewText: Record<
   "low-priority": {
     title: "Low priority",
     about: "Group messages you can probably skip. None are deleted.",
-    empty: "No group message has been marked low priority yet.",
+    empty: "Nothing here.",
+  },
+  done: {
+    title: "Done",
+    about: "Messages you have dealt with. In WhatsApp nothing changed.",
+    empty: "Messages you mark as done move here.",
   },
 };
 
 export function sectionOf(inbox: Inbox, view: MessageView): InboxSection {
-  return view === "personal" ? inbox.personal : inbox.sections[view];
+  return view === "personal" || view === "done"
+    ? inbox[view]
+    : inbox.sections[view];
 }

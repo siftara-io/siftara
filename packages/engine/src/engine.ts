@@ -10,7 +10,7 @@ import { userProfileSchema } from "./classify/input.ts";
 import { LocalModel } from "./classify/local-model.ts";
 import { collect } from "./collect.ts";
 import { Connection, type ConnectionState } from "./connection.ts";
-import { readInbox, type Inbox } from "./inbox.ts";
+import { MOST_SHOWN, readInbox, type Inbox } from "./inbox.ts";
 import { searchPhrase } from "./search-phrase.ts";
 import { Sorter } from "./sorter.ts";
 import { openDatabase } from "./storage/database.ts";
@@ -21,6 +21,10 @@ import { whatsAppLink } from "./whatsapp-link.ts";
 
 /** The best one measured so far with `pnpm accuracy`. Issue #11 settles the choice. */
 const MODEL = "hf.co/Sunbird/Sunflower-Qwen3.5-9B-GGUF:Q4_K_M";
+
+const messageId = z.int().positive();
+/** Never more than one list can show, so nothing is marked unseen. */
+const shownIds = z.array(messageId).min(1).max(MOST_SHOWN);
 
 export interface EngineOptions {
   /** A folder used only by Siftara, for messages and the WhatsApp session. */
@@ -99,6 +103,12 @@ export class Engine {
     this.#onInboxChange();
   }
 
+  /** Takes messages out of the lists, or puts them back. WhatsApp is not told. */
+  setDone(messageIds: unknown, isDone: unknown): void {
+    this.#runs.setDone(shownIds.parse(messageIds), z.boolean().parse(isDone));
+    this.#onInboxChange();
+  }
+
   /** Where WhatsApp's own app can answer this message. Built here, so the window cannot choose it. */
   linkTo(messageId: unknown): string {
     return whatsAppLink(this.#saved(messageId).chat);
@@ -111,8 +121,8 @@ export class Engine {
     return phrase;
   }
 
-  #saved(messageId: unknown): SavedMessage {
-    const saved = this.#runs.saved(z.int().positive().parse(messageId));
+  #saved(id: unknown): SavedMessage {
+    const saved = this.#runs.saved(messageId.parse(id));
     if (!saved) throw new Error("This message is not known");
     return saved;
   }

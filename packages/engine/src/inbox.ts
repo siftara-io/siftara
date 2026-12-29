@@ -10,7 +10,7 @@ import type {
 import { searchPhrase } from "./search-phrase.ts";
 import { opensChat } from "./whatsapp-link.ts";
 
-const MOST_SHOWN = 100;
+export const MOST_SHOWN = 100;
 
 export interface InboxMessage {
   id: number;
@@ -19,7 +19,7 @@ export interface InboxMessage {
   sender: string | null;
   sentAt: number;
   text: string;
-  /** Null in a private chat, which is always shown and never sorted. */
+  /** Null for personal messages, which are never sorted, and once a message is done. */
   why: { category: Category; reason: string } | null;
   /** Whether WhatsApp can open this very chat, and not only its app. */
   opensChat: boolean;
@@ -42,6 +42,8 @@ export interface Inbox {
   personal: InboxSection;
   /** Group messages, by the label they were given. */
   sections: Record<Label, InboxSection>;
+  /** What the user has dealt with. It is in no other list. */
+  done: InboxSection;
 }
 
 export function readInbox(
@@ -62,9 +64,11 @@ export function readInbox(
     lastRun: runs.lastFinished(),
     personal: {
       total: runs.countPersonal(),
-      messages: runs
-        .personal(MOST_SHOWN)
-        .map((message) => toInboxMessage(message, null)),
+      messages: runs.personal(MOST_SHOWN).map(withoutReason),
+    },
+    done: {
+      total: runs.countDone(),
+      messages: runs.done(MOST_SHOWN).map(withoutReason),
     },
     sections: {
       relevant: section("relevant"),
@@ -73,6 +77,8 @@ export function readInbox(
     },
   };
 }
+
+const withoutReason = (message: SavedMessage) => toInboxMessage(message, null);
 
 function toInboxMessage(
   { id, message, chat }: SavedMessage,
