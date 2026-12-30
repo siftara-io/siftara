@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { ConnectionState, Inbox } from "@shared/window-api.ts";
 import { Brand } from "@/components/Brand.tsx";
-import { ThemeChoice } from "@/features/theme/ThemeChoice.tsx";
+import { ThemeChoice } from "@/theme/ThemeChoice.tsx";
 import {
   messageViews,
   sectionOf,
