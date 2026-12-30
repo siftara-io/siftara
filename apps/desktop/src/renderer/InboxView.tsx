@@ -93,6 +93,9 @@ export function InboxView({
         onUndo={({ ids, isDone }) => {
           setDone(ids, !isDone);
         }}
+        onClose={() => {
+          setLastChange(undefined);
+        }}
       />
     </>
   );
