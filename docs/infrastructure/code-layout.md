@@ -29,6 +29,7 @@ siftara/
 | ------------- | --------------------------------------------------------------- |
 | `pages/`      | One component for each screen, made from features               |
 | `features/`   | Everything about one subject, such as `inbox/` or `connection/` |
+| `theme/`      | The colours, and the choice between light and dark              |
 | `layouts/`    | What surrounds every page, such as the sidebar                  |
 | `components/` | Small pieces that belong to no single feature                   |
 | `lib/`        | Helpers without any React                                       |
