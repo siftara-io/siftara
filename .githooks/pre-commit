@@ -1,0 +1,6 @@
+#!/bin/sh
+# Checks the files being committed. `pnpm format` fixes the formatting.
+set -e
+staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
+staged | xargs -0 -r pnpm exec prettier --check --ignore-unknown
+staged '*.ts' '*.tsx' '*.js' | xargs -0 -r pnpm exec eslint --max-warnings 0 --no-warn-ignored

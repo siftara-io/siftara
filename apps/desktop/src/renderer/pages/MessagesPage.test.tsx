@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { render as show, screen, userEvent } from "@/test/dom.ts";
 import type { Inbox, InboxSection } from "@shared/window-api.ts";
 import { inbox } from "@/test/fixtures.ts";
 import { MessagesPage } from "./MessagesPage.tsx";
@@ -122,4 +124,37 @@ test.each([
 test("says what to do when the model is not running", () => {
   const lastRun = { finishedAt: 1, error: "model-unavailable" } as const;
   expect(render({ lastRun })).toContain("Open Ollama");
+});
+
+const markAll = async (onSetDone: () => Promise<void>) => {
+  show(
+    <MessagesPage
+      inbox={{ ...inbox, sections: { ...inbox.sections, relevant } }}
+      view="relevant"
+      onSort={() => undefined}
+      onOpen={() => undefined}
+      onFind={() => Promise.resolve()}
+      onSetDone={onSetDone}
+    />,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Mark all as done" }),
+  );
+};
+
+test("undo puts back exactly what was marked", async () => {
+  const onSetDone = vi.fn(() => Promise.resolve());
+  await markAll(onSetDone);
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(onSetDone.mock.calls).toEqual([
+    [[1], true],
+    [[1], false],
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByText(/put back\./)).toBeNull();
+});
+
+test("says when marking failed", async () => {
+  await markAll(() => Promise.reject(new Error("full disk")));
+  expect(screen.getByText(/could not be saved/)).toBeDefined();
 });

@@ -14,8 +14,21 @@ concurrency:
 
 jobs:
   check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      # Shows every problem at once, not only the first.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Formatting, linting and types
+            run: pnpm format:check && pnpm lint && pnpm typecheck
+          - name: Unit tests
+            run: pnpm test:coverage
+          # Opens the real app, which needs a screen; xvfb provides an invisible one.
+          - name: Build and end-to-end tests
+            run: pnpm build && xvfb-run --auto-servernum pnpm e2e
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,10 +39,4 @@ jobs:
           node-version-file: .tool-versions
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      # Opens the real app, which needs a screen; this provides an invisible one.
-      - run: xvfb-run --auto-servernum pnpm smoke
+      - run: ${{ matrix.run }}

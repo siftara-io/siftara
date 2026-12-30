@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { act, render as show, screen } from "@/test/dom.ts";
 import { DoneNotice } from "./DoneNotice.tsx";
 
 const render = (ids: number[], isDone: boolean, failed = false) =>
@@ -25,4 +27,42 @@ test("does not pretend that something was saved", () => {
 
 test.each([false, true])("can be closed (failed: %s)", (failed) => {
   expect(render([1], true, failed)).toContain('aria-label="Close"');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+test.each([
+  ["goes away by itself", false, 1],
+  ["stays when saving failed", true, 0],
+])("%s", (_case, failed, closed) => {
+  vi.useFakeTimers();
+  const onClose = vi.fn();
+  const change = { ids: [1], isDone: true, failed };
+  show(
+    <DoneNotice change={change} onUndo={() => undefined} onClose={onClose} />,
+  );
+  act(() => {
+    vi.advanceTimersByTime(7_900);
+  });
+  expect(onClose).not.toHaveBeenCalled();
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+  expect(onClose).toHaveBeenCalledTimes(closed);
+});
+
+test("stays while a button in it has the focus", () => {
+  vi.useFakeTimers();
+  const onClose = vi.fn();
+  const change = { ids: [1], isDone: true, failed: false };
+  show(
+    <DoneNotice change={change} onUndo={() => undefined} onClose={onClose} />,
+  );
+  screen.getByRole("button", { name: "Undo" }).focus();
+  act(() => {
+    vi.advanceTimersByTime(20_000);
+  });
+  expect(onClose).not.toHaveBeenCalled();
 });
