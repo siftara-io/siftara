@@ -5,8 +5,8 @@ import { channels } from "../shared/window-api.ts";
 import { atMostEvery } from "./at-most-every.ts";
 import { keychain } from "./keychain.ts";
 import { answerRequests } from "./requests.ts";
-import { createTray } from "./tray.ts";
-import { pageUrl, showInboxWindow } from "./window.ts";
+import { createTray } from "./tray/tray.ts";
+import { pageUrl, showInboxWindow } from "./window/window.ts";
 
 const LONGEST_GOODBYE_MS = 3_000;
 /** Thousands of messages can arrive at once just after linking. */

@@ -1,5 +1,5 @@
 import type { Message } from "@siftara/core";
-import { readableText } from "../readable-text.ts";
+import { readableText } from "../inbox/readable-text.ts";
 import type { ClassificationInput, UserProfile } from "./input.ts";
 
 /** Saved with each run. Change it whenever the wording below changes. */

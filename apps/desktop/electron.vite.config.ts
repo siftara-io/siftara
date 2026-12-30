@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
+import { aliases } from "./aliases.ts";
 import { shipBaileysWasm } from "./build/ship-baileys-wasm.ts";
 
 const contentSecurityPolicy = [
@@ -41,5 +42,5 @@ export default defineConfig({
       },
     },
   },
-  renderer: { plugins: [react(), lockDownPage()] },
+  renderer: { plugins: [react(), lockDownPage()], resolve: { alias: aliases } },
 });

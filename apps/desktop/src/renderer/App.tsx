@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ConnectionView } from "./ConnectionView.tsx";
-import { InboxView } from "./InboxView.tsx";
-import { Sidebar } from "./Sidebar.tsx";
-import { useConnection } from "./use-connection.ts";
-import { useInbox } from "./use-inbox.ts";
-import type { View } from "./views.ts";
-import { Welcome } from "./Welcome.tsx";
+import { ConnectionView } from "@/features/connection/ConnectionView.tsx";
+import { useConnection } from "@/features/connection/use-connection.ts";
+import { useInbox } from "@/features/inbox/use-inbox.ts";
+import { needsProfile, type View } from "@/features/inbox/views.ts";
+import { AppLayout } from "@/layouts/AppLayout.tsx";
+import { MessagesPage } from "@/pages/MessagesPage.tsx";
+import { ProfilePage } from "@/pages/ProfilePage.tsx";
+import { WelcomePage } from "@/pages/WelcomePage.tsx";
 
 export function App() {
   const connection = useConnection();
@@ -14,30 +15,33 @@ export function App() {
   if (!connection || !inbox) return null;
 
   const connect = () => void window.siftara.connect();
-  if (connection.status === "off") return <Welcome onConnect={connect} />;
+  if (connection.status === "off") return <WelcomePage onConnect={connect} />;
 
-  const view = chosen ?? (inbox.profile ? "personal" : "profile");
+  const { profile } = inbox;
+  const view = chosen ?? (profile ? "personal" : "profile");
   return (
-    <div className="app">
-      <Sidebar
-        inbox={inbox}
-        status={connection.status}
-        view={view}
-        onView={setChosen}
-      />
-      {/* A new element for each view, so that it starts at the top. */}
-      <main key={view} className="panel">
-        <ConnectionView connection={connection} onConnect={connect} />
-        <InboxView
+    <AppLayout
+      inbox={inbox}
+      status={connection.status}
+      view={view}
+      onView={setChosen}
+    >
+      <ConnectionView connection={connection} onConnect={connect} />
+      {view === "profile" || needsProfile(view, profile) ? (
+        <ProfilePage
+          profile={profile}
+          onSave={(changed) => window.siftara.saveProfile(changed)}
+        />
+      ) : (
+        <MessagesPage
           inbox={inbox}
           view={view}
           onSort={() => void window.siftara.sort()}
           onOpen={(id) => void window.siftara.openInWhatsApp(id)}
           onFind={(id) => window.siftara.findInWhatsApp(id)}
           onSetDone={(ids, isDone) => window.siftara.setDone(ids, isDone)}
-          onSaveProfile={(profile) => window.siftara.saveProfile(profile)}
         />
-      </main>
-    </div>
+      )}
+    </AppLayout>
   );
 }

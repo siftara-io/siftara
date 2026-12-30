@@ -5,7 +5,11 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@/*": ["./src/renderer/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
   },
-  "include": ["src", "build", "smoke", "electron.vite.config.ts"]
+  "include": ["src", "build", "smoke", "aliases.ts", "electron.vite.config.ts"]
 }
