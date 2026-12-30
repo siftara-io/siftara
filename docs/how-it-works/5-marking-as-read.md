@@ -10,16 +10,15 @@ sequenceDiagram
   participant WhatsApp
   You->>Inbox: Mark 3 messages as done
   Inbox->>Engine: Those 3 messages
-  Engine->>Engine: Records the request and waits 10 seconds
-  Note over You,Engine: Undo cancels it
+  Engine->>Engine: Records the request
   Engine->>WhatsApp: Mark those 3 as read
 ```
 
 ## The rules
 
-**Only what you marked.** Other messages in the same chat stay unread, and so does one that arrives in the meantime. If the sender edits a message while it is waiting, it returns to your list and is not marked as read.
+**Only what you marked.** Other messages in the same chat stay unread, and so does one that arrives in the meantime. If the sender edits a message before WhatsApp has been told, it returns to your list and is not marked as read.
 
-**Time to undo.** WhatsApp cannot take this back, so Siftara waits until the offer to undo has normally gone. After that, putting a message back changes only Siftara.
+**Right away.** WhatsApp is told as soon as you mark a message as done. It cannot take this back, so **Undo** returns the message to your list in Siftara, but it stays read in WhatsApp.
 
 **Nothing is lost.** If WhatsApp is disconnected or Siftara is closed, the request is kept and sent after the next connection. A failed one is tried again after a minute.
 

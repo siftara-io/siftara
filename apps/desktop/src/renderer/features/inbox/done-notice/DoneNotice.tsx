@@ -5,7 +5,7 @@ const SHOWN_MS = 8_000;
 export interface DoneChange {
   ids: readonly number[];
   isDone: boolean;
-  /** Whether WhatsApp is told too, a little later. */
+  /** Whether WhatsApp is told too, once it is connected. */
   marksRead: boolean;
   failed: boolean;
 }

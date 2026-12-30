@@ -39,8 +39,9 @@ export function MarkReadChoice({ settings, onSave }: Props) {
         </label>
       ))}
       <p className="quiet">
-        This happens about 10 seconds after you mark a message as done, so there
-        is time to undo it. Other messages in the chat stay unread.
+        This happens as soon as you mark a message as done. If you undo it, the
+        message returns to your list but stays read in WhatsApp. Other messages
+        in the chat stay unread.
       </p>
       <p className="quiet">
         If read receipts are on in WhatsApp’s privacy settings, people see blue
