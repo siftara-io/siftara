@@ -1,6 +1,6 @@
 # How Siftara works
 
-Start here. Each page answers one question and takes a couple of minutes to read. This is the planned MVP design, and most of it is not built yet.
+Start here. Each page answers one question and takes a couple of minutes to read. This is the planned MVP design, and parts of it are not built yet. The [main page](../README.md) says what works today.
 
 ```mermaid
 flowchart LR
