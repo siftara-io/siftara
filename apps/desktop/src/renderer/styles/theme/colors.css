@@ -25,6 +25,10 @@
 }
 
 /* The same colour stands for a kind of message everywhere. */
+.pinned {
+  background: var(--ink);
+}
+
 .personal {
   background: var(--coral);
 }

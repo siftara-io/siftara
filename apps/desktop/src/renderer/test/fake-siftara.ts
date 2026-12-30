@@ -27,6 +27,7 @@ export function fakeSiftara() {
     openInWhatsApp: vi.fn(() => Promise.resolve()),
     findInWhatsApp: vi.fn(() => Promise.resolve()),
     setDone: vi.fn(() => Promise.resolve()),
+    setPinned: vi.fn(() => Promise.resolve()),
     eraseDone: vi.fn(() => Promise.resolve()),
     saveMarkRead: vi.fn(() => Promise.resolve()),
     onConnection: (listener) => {

@@ -9,6 +9,7 @@ export const inbox: Inbox = {
   unsorted: 2,
   lastRun: null,
   personal: empty,
+  pinned: empty,
   done: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },
 };
@@ -24,4 +25,5 @@ export const message: InboxMessage = {
   why: { category: "family", reason: "A family event" },
   opensChat: false,
   canBeFound: true,
+  isPinned: false,
 };

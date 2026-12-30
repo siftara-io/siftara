@@ -5,11 +5,14 @@ import { MessageText } from "./MessageText.tsx";
 import { WhatsAppLinks } from "./WhatsAppLinks.tsx";
 
 export interface MessageActions {
+  /** Whether to name the chat, where the page does not. */
+  showsChat?: boolean;
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
-  /** Whether this is the list of done messages, which can only be read. */
-  isDone: boolean;
+  /** Whether these can be selected and marked as done. */
+  canBeDone: boolean;
   onDone: (messageIds: readonly number[]) => void;
+  onPin: (messageId: number, isPinned: boolean) => void;
   onToggle: (messageIds: readonly number[]) => void;
 }
 
@@ -21,18 +24,19 @@ interface Props extends MessageActions {
 export function MessageItem({
   message,
   isSelected,
-  isDone,
+  canBeDone,
   onDone,
+  onPin,
+  showsChat = false,
   onToggle,
   onOpen,
   onFind,
 }: Props) {
-  const { chat, sender, sentAt, text, why } = message;
-  // The page already names the chat.
+  const { chat, sender, sentAt, text, why, isPinned } = message;
   const from = sender ?? chat;
   return (
     <li>
-      {!isDone && (
+      {canBeDone && (
         <input
           type="checkbox"
           aria-label={`Select: ${from}, ${formatTime(sentAt)}`}
@@ -46,8 +50,19 @@ export function MessageItem({
       <div className="message">
         <p className="origin">
           <strong>{from}</strong>
+          {showsChat && sender && <span className="quiet">{chat}</span>}
           <time className="quiet">{formatTime(sentAt)}</time>
-          {!isDone && (
+          <button
+            type="button"
+            className="secondary"
+            aria-label={`${isPinned ? "Unpin" : "Pin"}: ${from}, ${formatTime(sentAt)}`}
+            onClick={() => {
+              onPin(message.id, !isPinned);
+            }}
+          >
+            {isPinned ? "Unpin" : "Pin"}
+          </button>
+          {canBeDone && (
             <button
               type="button"
               className="secondary"

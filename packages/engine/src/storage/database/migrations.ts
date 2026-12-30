@@ -86,4 +86,5 @@ export const migrations: readonly string[] = [
   INSERT INTO mark_read_settings VALUES (1, 1, 1);
   `,
   "ALTER TABLE messages ADD COLUMN is_erased INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE messages ADD COLUMN pinned_at INTEGER",
 ];

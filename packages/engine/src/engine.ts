@@ -128,6 +128,12 @@ export class Engine {
     this.#onInboxChange();
   }
 
+  /** Keeps a message in the list of pinned ones, even once it is done, or stops doing so. */
+  setPinned(id: unknown, isPinned: unknown): void {
+    this.#runs.setPinned(messageId.parse(id), z.boolean().parse(isPinned));
+    this.#onInboxChange();
+  }
+
   /** Erases the done messages from this Mac. It changes nothing in WhatsApp. */
   eraseDone(): void {
     this.#runs.eraseDone();

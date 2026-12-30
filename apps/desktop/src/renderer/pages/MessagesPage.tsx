@@ -28,10 +28,11 @@ interface Props {
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
   onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
+  onPin: (messageId: number, isPinned: boolean) => void;
   onEraseDone: () => Promise<void>;
 }
 
-/** One list, by chat, or the messages of the chat that was opened in it. */
+/** One list, by chat, or the messages of the chat that was opened in it. Pinned messages are few, so those are not put by chat. */
 export function MessagesPage({
   inbox,
   view,
@@ -39,6 +40,7 @@ export function MessagesPage({
   onOpen,
   onFind,
   onSetDone,
+  onPin,
   onEraseDone,
 }: Props) {
   const [lastChange, setLastChange] = useState<DoneChange>();
@@ -51,7 +53,7 @@ export function MessagesPage({
   if (openChatId !== undefined && !openChat) setOpenChatId(undefined);
   const { messages } = openChat ?? section;
   const selection = useSelection(messages);
-  const isDoneView = view === "done";
+  const canBeDone = view !== "done" && view !== "pinned";
   const setDone = (ids: readonly number[], isDone: boolean) => {
     const change = { ids, isDone, marksRead: alsoMarksRead(inbox, view) };
     onSetDone(ids, isDone).then(
@@ -70,7 +72,7 @@ export function MessagesPage({
   const actions = {
     selectedIds: selection.ids,
     onToggle: selection.toggle,
-    isDone: isDoneView,
+    canBeDone,
     onDone: markDone,
   };
   return (
@@ -87,7 +89,7 @@ export function MessagesPage({
         )}
         <h2>{openChat?.name ?? title}</h2>
         {!openChat && <p>{about}</p>}
-        {!isDoneView && messages.length > 0 && (
+        {canBeDone && messages.length > 0 && (
           <button
             type="button"
             className="secondary"
@@ -101,7 +103,7 @@ export function MessagesPage({
               : "Mark all as done"}
           </button>
         )}
-        {isDoneView && !openChat && section.total > 0 && (
+        {view === "done" && !openChat && section.total > 0 && (
           <EmptyDone total={section.total} onEmpty={onEraseDone} />
         )}
       </header>
@@ -109,11 +111,13 @@ export function MessagesPage({
         <SiftBar inbox={inbox} onSort={onSort} />
       )}
       {messages.length === 0 && <p className="empty">{empty}</p>}
-      {openChat ? (
+      {openChat || view === "pinned" ? (
         <MessageList
           messages={messages}
           onOpen={onOpen}
           onFind={onFind}
+          onPin={onPin}
+          showsChat={!openChat}
           {...actions}
         />
       ) : (

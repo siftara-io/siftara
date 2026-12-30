@@ -59,6 +59,7 @@ test("answers every request, and lets only the engine choose what is opened or c
     sort: vi.fn(),
     saveProfile: vi.fn(),
     setDone: vi.fn(),
+    setPinned: vi.fn(),
     eraseDone: vi.fn(),
     saveMarkRead: vi.fn(),
     linkTo: (id: unknown) => `whatsapp://example/${String(id)}`,
@@ -83,6 +84,8 @@ test("answers every request, and lets only the engine choose what is opened or c
   await ask(channels.sort);
   await ask(channels.saveProfile, "profile");
   await ask(channels.setDone, [1], true);
+  await ask(channels.setPinned, 1, true);
+  expect(engine.setPinned).toHaveBeenCalledWith(1, true);
   await ask(channels.eraseDone);
   expect(engine.eraseDone).toHaveBeenCalledOnce();
   await ask(channels.saveMarkRead, "settings");
