@@ -12,6 +12,7 @@ siftara/
 ├── packages/
 │   ├── core/        shared message types
 │   ├── engine/      schedule, sorting and storage
+│   ├── google/      the Google sign-in
 │   ├── secrets/     keeps sign-ins encrypted
 │   ├── sqlite/      opens private databases
 │   └── whatsapp/    the WhatsApp gateway
@@ -27,21 +28,23 @@ flowchart LR
   whatsapp --> core
   engine --> secrets[packages/secrets]
   whatsapp --> secrets
+  google[packages/google] --> secrets
   secrets --> sqlite
   desktop --> core
 ```
 
 Arrows mean "uses".
 
-## Two boundaries
+## Three boundaries
 
 - **Only `packages/whatsapp` may use Baileys.** To know what Siftara can do to your account, you need to read only that package.
+- **Only `packages/google` may contact Google.** It asks only for permission to read.
 - **Only `apps/desktop` may use Electron.** The engine can then be tested, or later run elsewhere, without the app.
 
-The lint check fails if either is crossed.
+The lint check fails if Baileys or Electron is used elsewhere. The Google boundary is checked in review.
 
 **Tools:** TypeScript, Electron, Node.js, pnpm workspaces, SQLite, React and Ollama.
 
-## Adding email or Telegram later
+## Adding another source
 
-Each new source would be another package that turns its messages into the shared type. Sorting and the inbox should then need little change.
+Each new source of messages would be another package that turns its messages into the shared type. Sorting and the inbox should then need little change.

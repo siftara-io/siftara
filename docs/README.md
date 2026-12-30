@@ -27,6 +27,8 @@ Everything except WhatsApp itself runs on your Mac.
 4. [The inbox](how-it-works/4-the-inbox.md): what you see and can do
 5. [Marking as read](how-it-works/5-marking-as-read.md): the one action Siftara takes on your account
 
+Also: [Connecting Google](how-it-works/6-connecting-google.md), to add your calendar and later your email
+
 ## Infrastructure
 
 - [What runs where](infrastructure/what-runs-where.md): the app, the AI model and your data

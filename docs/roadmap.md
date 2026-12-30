@@ -13,7 +13,11 @@ One user and one WhatsApp account, in an app that installs on any Mac. Text mess
 - Sending, replying, forwarding or deleting. This is a permanent rule for the WhatsApp connection, not a postponed feature.
 - Understanding images, voice notes and video. These appear as placeholders, such as "voice note", and are never silently dropped.
 - Statuses, channels and calls.
-- Other sources (email, Telegram, calendar), sharing data between Macs, hosted deployment, multiple users, Windows and mobile apps.
+- Telegram, sharing data between Macs, hosted deployment, multiple users, Windows and mobile apps.
+
+## After the MVP
+
+Reading Google Calendar, then Gmail, has begun early. See [decision 0008](decisions/0008-google-read-only.md).
 
 ## Milestones
 
@@ -34,7 +38,7 @@ These are starting targets, to be revisited once there is real data.
 - At least 95% of truly relevant messages land in **relevant** or **uncertain**. Missing something important is the worst failure.
 - At least 70% of messages shown as **relevant** really are.
 - No message is marked as read without an explicit approval.
-- No message content leaves the machine, except through WhatsApp itself.
+- No message content leaves the machine, except through WhatsApp itself. The same will hold for calendar events and email, which only Google also has.
 
 ## Open questions
 

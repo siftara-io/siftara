@@ -1,6 +1,6 @@
 # What runs where
 
-There are no cloud servers. Siftara is a Mac app that talks to WhatsApp and to an AI model on the same computer.
+Siftara has no servers of its own. It is a Mac app that talks to WhatsApp and to an AI model on the same computer. If you [connect Google](../how-it-works/6-connecting-google.md), it will also talk to Google.
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,7 @@ flowchart TB
 | Window   | Shows the inbox. It has no direct access to files, the database or WhatsApp. |
 | Engine   | Connects to WhatsApp, keeps the schedule and stores messages                 |
 | Database | A SQLite file; no separate database program                                  |
-| Keychain | Protects the key that unlocks the WhatsApp session                           |
+| Keychain | Protects the keys that unlock the WhatsApp session and the Google sign-in    |
 | Ollama   | Runs the AI model. It is a separate app, installed once.                     |
 
 The window and engine talk inside the app, not over a network, so other websites and devices have nothing to connect to.
