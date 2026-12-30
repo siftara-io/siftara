@@ -1,4 +1,4 @@
-import type { SourceEvents } from "@siftara/core";
+import { HISTORY_DAYS, type SourceEvents } from "@siftara/core";
 import {
   isPnUser,
   proto,
@@ -10,7 +10,6 @@ import {
 import { phoneOf, toChat, toMessage, type Me } from "./convert.ts";
 
 /** WhatsApp may send more than this. Older messages are dropped and never saved. */
-export const HISTORY_DAYS = 3;
 const HISTORY_MS = HISTORY_DAYS * 24 * 60 * 60 * 1000;
 
 const { HistorySyncType } = proto.Message;

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Engine, startupMessage } from "@siftara/engine";
+import { Engine } from "@siftara/engine";
 import { app, BrowserWindow, dialog, type Tray } from "electron";
 import { channels } from "../shared/window-api.ts";
 import { atMostEvery } from "./at-most-every.ts";
@@ -30,7 +30,6 @@ if (app.requestSingleInstanceLock()) {
 }
 
 function start(): void {
-  console.log(startupMessage());
   const engine = startEngine();
   closeBeforeQuitting(engine);
   answerRequests(engine, pageUrl);

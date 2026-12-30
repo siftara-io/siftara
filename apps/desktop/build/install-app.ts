@@ -15,9 +15,10 @@ const version = `0.1.${run("git", ["rev-list", "--count", "HEAD"])}`;
 console.log(`Building Siftara ${version}…`);
 const app = buildApp(version);
 const copy = copyBeside(app, INSTALLED);
+// Checked while the old version is still in place.
+run("codesign", ["--verify", "--deep", "--strict", copy]);
 await quitSiftara();
 swapIn(copy, INSTALLED);
-run("codesign", ["--verify", "--deep", "--strict", INSTALLED]);
 run("open", [INSTALLED]);
 console.log(`Siftara ${version} is installed in Applications and open.`);
 console.log("If macOS asks for the Keychain, enter your Mac password.");

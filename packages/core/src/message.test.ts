@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { messageKey, messageSchema, type Message } from "./index.ts";
+import { messageSchema, type Message } from "./index.ts";
 
 const ref = {
   source: "whatsapp",
@@ -22,23 +22,6 @@ const message: Message = {
 
 test("accepts a complete message", () => {
   expect(messageSchema.parse(message)).toEqual(message);
-});
-
-test("the same message always has the same key", () => {
-  expect(messageKey({ ...ref })).toBe(messageKey(ref));
-});
-
-test.each(["chatId", "senderId", "messageId"] as const)(
-  "a different %s gives another key",
-  (part) => {
-    expect(messageKey({ ...ref, [part]: "other" })).not.toBe(messageKey(ref));
-  },
-);
-
-test("identifiers containing separators cannot be confused with each other", () => {
-  const first = messageKey({ ...ref, chatId: 'a","b', senderId: "c" });
-  const second = messageKey({ ...ref, chatId: "a", senderId: 'b","c' });
-  expect(first).not.toBe(second);
 });
 
 test.each([

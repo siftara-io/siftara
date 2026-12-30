@@ -1,3 +1,4 @@
+import { HISTORY_DAYS } from "@siftara/core";
 import type { ConnectionState } from "../shared/window-api.ts";
 import { QrCode } from "./QrCode.tsx";
 
@@ -66,8 +67,8 @@ function ScanCode({ code }: { code: string }) {
           <li>Scan this code. It changes every so often.</li>
         </ol>
         <p className="quiet">
-          WhatsApp then sends your messages from the last 3 days, which can take
-          a few minutes. Older ones are not saved.
+          WhatsApp then sends your messages from the last {HISTORY_DAYS} days,
+          which can take a few minutes. Older ones are not saved.
         </p>
       </div>
     </section>

@@ -6,55 +6,35 @@ interface Sender {
   senderFrame: { url: string; parent: object | null } | null;
 }
 
+type Work<Result> = (...input: unknown[]) => Result | Promise<Result>;
+
 export function answerRequests(engine: Engine, pageUrl: string): void {
-  ipcMain.handle(
-    channels.getConnection,
-    guard(pageUrl, () => engine.connection),
+  const answer = (channel: string, work: Work<unknown>) => {
+    ipcMain.handle(channel, guard(pageUrl, work));
+  };
+  answer(channels.getConnection, () => engine.connection);
+  answer(channels.connect, () => engine.connect());
+  answer(channels.getInbox, () => engine.inbox);
+  answer(channels.sort, () => {
+    engine.sort();
+  });
+  answer(channels.saveProfile, (profile) => {
+    engine.saveProfile(profile);
+  });
+  answer(channels.setDone, (messageIds, isDone) => {
+    engine.setDone(messageIds, isDone);
+  });
+  answer(channels.openInWhatsApp, (messageId) =>
+    shell.openExternal(engine.linkTo(messageId)),
   );
-  ipcMain.handle(
-    channels.connect,
-    guard(pageUrl, () => engine.connect()),
-  );
-  ipcMain.handle(
-    channels.getInbox,
-    guard(pageUrl, () => engine.inbox),
-  );
-  ipcMain.handle(
-    channels.sort,
-    guard(pageUrl, () => {
-      engine.sort();
-    }),
-  );
-  ipcMain.handle(
-    channels.saveProfile,
-    guard(pageUrl, (profile) => {
-      engine.saveProfile(profile);
-    }),
-  );
-  ipcMain.handle(
-    channels.setDone,
-    guard(pageUrl, (messageIds, isDone) => {
-      engine.setDone(messageIds, isDone);
-    }),
-  );
-  ipcMain.handle(
-    channels.openInWhatsApp,
-    guard(pageUrl, (messageId) => shell.openExternal(engine.linkTo(messageId))),
-  );
-  ipcMain.handle(
-    channels.findInWhatsApp,
-    guard(pageUrl, async (messageId) => {
-      await clipboard.writeText(engine.searchPhraseOf(messageId));
-      await shell.openExternal(WHATSAPP_APP);
-    }),
-  );
+  answer(channels.findInWhatsApp, async (messageId) => {
+    await clipboard.writeText(engine.searchPhraseOf(messageId));
+    await shell.openExternal(WHATSAPP_APP);
+  });
 }
 
 /** Answers only our own page and only the input that `work` names, and hides the details of errors because they could quote messages. */
-export function guard<Result>(
-  pageUrl: string,
-  work: (...input: unknown[]) => Result | Promise<Result>,
-) {
+export function guard<Result>(pageUrl: string, work: Work<Result>) {
   return async (event: Sender, ...input: unknown[]): Promise<Result> => {
     const frame = event.senderFrame;
     if (frame?.url !== pageUrl || frame.parent || input.length !== work.length)
