@@ -137,11 +137,10 @@ test("marking as read in WhatsApp is on until it is turned off", async ({
   await expect(box()).not.toBeChecked();
   await list(siftara.window, "Personal").click();
   await siftara.window
-    .getByRole("button", { name: /^Done: Grace/ })
-    .first()
+    .getByRole("button", { name: "Done: Grace, 2 messages" })
     .click();
   await expect(
-    siftara.window.getByText("1 message marked as done."),
+    siftara.window.getByText("2 messages marked as done."),
   ).toBeVisible();
 });
 
