@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { beforeEach, expect, test } from "vitest";
+import { act, render, screen, userEvent } from "@/test/dom.ts";
+import { fakeSiftara } from "@/test/fake-siftara.ts";
+import { inbox, message } from "@/test/fixtures.ts";
+import { App } from "./App.tsx";
+
+let siftara: ReturnType<typeof fakeSiftara>;
+beforeEach(() => {
+  siftara = fakeSiftara();
+});
+const heading = (name: string) => screen.findByRole("heading", { name });
+
+test("offers to link WhatsApp, and connects only when asked", async () => {
+  siftara.answers.connection = { status: "off", linkCode: null };
+  render(<App />);
+  const link = await screen.findByRole("button", { name: "Link WhatsApp" });
+  expect(siftara.api.connect).not.toHaveBeenCalled();
+  await userEvent.click(link);
+  expect(siftara.api.connect).toHaveBeenCalledOnce();
+});
+
+test("starts with personal messages, or with the question when nothing is known", async () => {
+  const { unmount } = render(<App />);
+  await heading("Personal");
+  unmount();
+  siftara.answers.inbox = { ...inbox, profile: null };
+  render(<App />);
+  await heading("What matters to you?");
+});
+
+test("moves between the lists and asks what matters before showing groups", async () => {
+  siftara.answers.inbox = { ...inbox, profile: null };
+  render(<App />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: /^Personal/ }),
+  );
+  await heading("Personal");
+  await userEvent.click(screen.getByRole("button", { name: /^Relevant/ }));
+  await heading("What matters to you?");
+});
+
+test("follows changes to the connection and the inbox", async () => {
+  render(<App />);
+  await heading("Personal");
+  act(() => {
+    siftara.tellConnection({ status: "disconnected", linkCode: null });
+  });
+  expect(screen.getByRole("alert").textContent).toContain("disconnected");
+  siftara.answers.inbox = {
+    ...inbox,
+    personal: { total: 1, messages: [{ ...message, chat: "Grace" }] },
+  };
+  act(() => {
+    siftara.tellInbox();
+  });
+  expect(await screen.findByText("Grace")).toBeDefined();
+});
+
+test("passes every action on to the engine", async () => {
+  const relevant = {
+    total: 1,
+    messages: [{ ...message, opensChat: true }],
+  };
+  siftara.answers.inbox = {
+    ...inbox,
+    sections: { ...inbox.sections, relevant },
+  };
+  render(<App />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: /^Relevant/ }),
+  );
+  for (const name of [
+    "Sort now",
+    "Open chat in WhatsApp",
+    "Find in WhatsApp",
+    /^Done: /,
+  ])
+    await userEvent.click(screen.getByRole("button", { name }));
+  expect(siftara.api.sort).toHaveBeenCalledOnce();
+  expect(siftara.api.openInWhatsApp).toHaveBeenCalledWith(1);
+  expect(siftara.api.findInWhatsApp).toHaveBeenCalledWith(1);
+  expect(siftara.api.setDone).toHaveBeenCalledWith([1], true);
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "What matters to you" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(siftara.api.saveProfile).toHaveBeenCalledWith(inbox.profile);
+});

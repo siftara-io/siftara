@@ -1,4 +1,4 @@
-import type { Inbox, InboxSection } from "@shared/window-api.ts";
+import type { Inbox, InboxMessage, InboxSection } from "@shared/window-api.ts";
 
 const empty: InboxSection = { total: 0, messages: [] };
 /** An inbox with nothing in it. */
@@ -10,4 +10,15 @@ export const inbox: Inbox = {
   personal: empty,
   done: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },
+};
+
+export const message: InboxMessage = {
+  id: 1,
+  chat: "Family Group",
+  sender: "Aunt Rose",
+  sentAt: 1,
+  text: "Family meeting on Sunday at 2 PM.",
+  why: { category: "family", reason: "A family event" },
+  opensChat: false,
+  canBeFound: true,
 };

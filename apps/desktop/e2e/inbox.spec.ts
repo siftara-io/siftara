@@ -1,0 +1,104 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./siftara.ts";
+
+const list = (window: Page, name: string) =>
+  window.getByRole("navigation").getByRole("button", { name });
+const messagesIn = (window: Page) =>
+  window.getByRole("main").getByRole("listitem");
+
+async function sayWhatMatters(window: Page): Promise<void> {
+  await list(window, "What matters to you").click();
+  await window.getByLabel("What people call you").fill("Daniel");
+  await window.getByLabel(/What matters to you, and/).fill("Engineering jobs.");
+  await window.getByRole("button", { name: "Save" }).click();
+  await expect(window.getByText("Saved.")).toBeVisible();
+}
+
+test("a message marked as done stays done after a restart, and can be put back", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  await list(siftara.window, "Personal").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(2);
+  const markDone = siftara.window.getByRole("button", { name: /^Done: Grace/ });
+  await markDone.first().click();
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
+  await siftara.window.getByRole("button", { name: "Undo" }).click();
+  await expect(messagesIn(siftara.window)).toHaveCount(2);
+  await markDone.first().click();
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
+
+  await siftara.reopen();
+  await list(siftara.window, "Done").click();
+  await expect(messagesIn(siftara.window)).toContainText([
+    "Are you still coming tomorrow?",
+  ]);
+  await siftara.window.getByRole("button", { name: /^Put back/ }).click();
+  await list(siftara.window, "Personal").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(2);
+});
+
+test("sorts group messages by what matters to the user", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  const { window } = siftara;
+  await siftara.useModelThatLikes("engineer");
+  await list(window, "Relevant").click();
+  await expect(
+    window.getByRole("heading", { name: "What matters to you?" }),
+  ).toBeVisible();
+  await sayWhatMatters(window);
+
+  await list(window, "Relevant").click();
+  await window.getByRole("button", { name: "Sort now" }).click();
+  await expect(window.getByText("Everything is sorted.")).toBeVisible();
+  await expect(messagesIn(window)).toHaveCount(1);
+  await expect(messagesIn(window)).toContainText("Senior engineer wanted");
+  await expect(messagesIn(window)).toContainText("It is about work.");
+  await list(window, "Low priority").click();
+  await expect(messagesIn(window)).toContainText("Good morning everyone");
+});
+
+test("says what to do when the model is not running, and loses nothing", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  const { window } = siftara;
+  await sayWhatMatters(window);
+  await list(window, "Relevant").click();
+  await window.getByRole("button", { name: "Sort now" }).click();
+  await expect(window.getByRole("alert")).toContainText("Open Ollama");
+  await expect(window.getByText("2 waiting to be sorted.")).toBeVisible();
+});
+
+test("opens the chat, or copies words to search for, only when asked", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  const { window } = siftara;
+  await list(window, "Personal").click();
+  expect(await siftara.outside()).toEqual({ opened: [], copied: [] });
+  const click = (name: string) =>
+    messagesIn(window).first().getByRole("button", { name }).click();
+  await click("Open chat in WhatsApp");
+  await click("Find in WhatsApp");
+  await expect(window.getByText("Copied.")).toBeVisible();
+  expect(await siftara.outside()).toEqual({
+    opened: ["whatsapp://send?phone=256700000000", "whatsapp://"],
+    copied: ["Are you still coming tomorrow?"],
+  });
+});
+
+test("remembers the theme after a restart", async ({ siftara }) => {
+  await siftara.openWithMessages();
+  await siftara.window.getByText("Dark", { exact: true }).click();
+  await expect(siftara.window.locator("html")).toHaveAttribute(
+    "data-theme",
+    "dark",
+  );
+  await siftara.reopen();
+  await expect(
+    siftara.window.getByRole("radio", { name: "Dark" }),
+  ).toBeChecked();
+});

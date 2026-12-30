@@ -1,0 +1,5 @@
+#!/bin/sh
+# The end-to-end tests are left to `pnpm check` and CI, because they open windows.
+set -e
+pnpm typecheck
+pnpm test

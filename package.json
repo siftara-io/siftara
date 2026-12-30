@@ -7,6 +7,7 @@
     "node": ">=24.13.1 <25"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "dev": "pnpm --filter @siftara/desktop dev",
     "start": "pnpm build && pnpm --filter @siftara/desktop start",
     "format": "prettier --write .",
@@ -14,9 +15,10 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/tsconfig.json",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "pnpm --filter @siftara/desktop e2e",
     "build": "pnpm --filter @siftara/desktop build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
-    "smoke": "pnpm --filter @siftara/desktop smoke",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm e2e",
     "update-app": "git pull --ff-only && pnpm install --frozen-lockfile && node apps/desktop/build/install-app.ts",
     "package": "pnpm --filter @siftara/desktop run package",
     "package:intel": "pnpm --filter @siftara/desktop run package:intel",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "prettier": "3.10.3",

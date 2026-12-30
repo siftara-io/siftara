@@ -17,3 +17,6 @@ data/
 
 # The file of a Google project
 client_secret*.json
+
+# Test results
+test-results/

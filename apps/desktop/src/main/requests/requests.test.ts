@@ -1,5 +1,14 @@
+import type { Engine } from "@siftara/engine";
 import { expect, test, vi } from "vitest";
-import { guard } from "./requests.ts";
+import { channels } from "../../shared/window-api.ts";
+import { answerRequests, guard } from "./requests.ts";
+
+const electron = vi.hoisted(() => ({
+  ipcMain: { handle: vi.fn() },
+  clipboard: { writeText: vi.fn(() => Promise.resolve()) },
+  shell: { openExternal: vi.fn(() => Promise.resolve()) },
+}));
+vi.mock("electron", () => electron);
 
 const page = "file:///Applications/Siftara.app/index.html";
 const from = (url: string, parent: object | null = null) => ({
@@ -40,4 +49,50 @@ test("errors do not pass on private details", async () => {
     throw new Error("Aunt Rose said lunch is at 2");
   });
   await expect(answer(from(page))).rejects.toThrow(/^The request failed$/);
+});
+
+test("answers every request, and lets only the engine choose what is opened or copied", async () => {
+  const engine = {
+    connection: "connection",
+    inbox: "inbox",
+    connect: vi.fn(),
+    sort: vi.fn(),
+    saveProfile: vi.fn(),
+    setDone: vi.fn(),
+    linkTo: (id: unknown) => `whatsapp://example/${String(id)}`,
+    searchPhraseOf: () => "family meeting on",
+  };
+  answerRequests(engine as unknown as Engine, page);
+  type Handler = (event: object, ...input: unknown[]) => Promise<unknown>;
+  const handlers = new Map(
+    electron.ipcMain.handle.mock.calls as [string, Handler][],
+  );
+  const { connectionChanged, inboxChanged, ...requests } = channels;
+  expect([...handlers.keys()].sort()).toEqual(Object.values(requests).sort());
+  expect(handlers.has(connectionChanged) || handlers.has(inboxChanged)).toBe(
+    false,
+  );
+
+  const ask = (channel: string, ...input: unknown[]) =>
+    handlers.get(channel)?.(from(page), ...input);
+  expect(await ask(channels.getConnection)).toBe("connection");
+  expect(await ask(channels.getInbox)).toBe("inbox");
+  await ask(channels.connect);
+  await ask(channels.sort);
+  await ask(channels.saveProfile, "profile");
+  await ask(channels.setDone, [1], true);
+  expect(engine.connect).toHaveBeenCalledOnce();
+  expect(engine.sort).toHaveBeenCalledOnce();
+  expect(engine.saveProfile).toHaveBeenCalledWith("profile");
+  expect(engine.setDone).toHaveBeenCalledWith([1], true);
+
+  await ask(channels.openInWhatsApp, 1);
+  expect(electron.shell.openExternal).toHaveBeenLastCalledWith(
+    "whatsapp://example/1",
+  );
+  await ask(channels.findInWhatsApp, 1);
+  expect(electron.clipboard.writeText).toHaveBeenCalledWith(
+    "family meeting on",
+  );
+  expect(electron.shell.openExternal).toHaveBeenLastCalledWith("whatsapp://");
 });
