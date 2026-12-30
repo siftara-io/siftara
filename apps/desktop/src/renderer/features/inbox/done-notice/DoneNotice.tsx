@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
+import "./done-notice.css";
 
 const SHOWN_MS = 8_000;
 

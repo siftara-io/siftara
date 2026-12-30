@@ -1,6 +1,7 @@
 import { HISTORY_DAYS } from "@siftara/core";
 import type { ConnectionState } from "@shared/window-api.ts";
 import { QrCode } from "./QrCode.tsx";
+import "./connection.css";
 
 interface Props {
   connection: ConnectionState;

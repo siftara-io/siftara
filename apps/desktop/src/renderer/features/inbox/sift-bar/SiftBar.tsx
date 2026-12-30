@@ -1,5 +1,6 @@
 import type { Inbox } from "@shared/window-api.ts";
 import { formatTime } from "@/lib/format-time.ts";
+import "./sift-bar.css";
 
 interface Props {
   inbox: Inbox;

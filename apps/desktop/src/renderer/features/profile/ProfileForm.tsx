@@ -1,6 +1,7 @@
 import { LONGEST_NAME, LONGEST_PREFERENCES } from "@siftara/core";
 import { useState, type SubmitEvent } from "react";
 import type { UserProfile } from "@shared/window-api.ts";
+import "./profile-form.css";
 
 interface Props {
   profile: UserProfile | null;

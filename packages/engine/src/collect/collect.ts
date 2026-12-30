@@ -1,5 +1,5 @@
 import type { MessageSource, SourceStatus } from "@siftara/core";
-import type { MessageStore } from "../storage/message-store.ts";
+import type { MessageStore } from "../storage/message-store/message-store.ts";
 
 /** Saves everything a source reports. It only listens: nothing here acts on the account. */
 export function collect(

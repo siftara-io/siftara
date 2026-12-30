@@ -25,17 +25,18 @@ siftara/
 
 `renderer/` is organised like our other React apps:
 
-| Folder        | Holds                                                           |
-| ------------- | --------------------------------------------------------------- |
-| `pages/`      | One component for each screen, made from features               |
-| `features/`   | Everything about one subject, such as `inbox/` or `connection/` |
-| `theme/`      | The colours, and the choice between light and dark              |
-| `layouts/`    | What surrounds every page, such as the sidebar                  |
-| `components/` | Small pieces that belong to no single feature                   |
-| `lib/`        | Helpers without any React                                       |
-| `test/`       | Examples that several tests share                               |
+| Folder        | Holds                                                                           |
+| ------------- | ------------------------------------------------------------------------------- |
+| `pages/`      | One component for each screen, made from features                               |
+| `features/`   | Everything about one subject, such as `inbox/` or `connection/`                 |
+| `styles/`     | Styles that every part shares, with colours, type and light or dark in `theme/` |
+| `layouts/`    | What surrounds every page, such as the sidebar                                  |
+| `components/` | Small pieces that belong to no single feature                                   |
+| `lib/`        | Helpers without any React                                                       |
+| `types/`      | Shared type definitions                                                         |
+| `test/`       | Examples that several tests share                                               |
 
-A file and its test share a folder. Import from another folder with `@/`, such as `@/lib/format-time.ts`, and types from `shared/` with `@shared/`.
+A test sits next to the file it covers. Where a folder would hold several subjects, each file and its test get a folder of their own. The styles of a single part sit beside it. Import from another folder with `@/`, such as `@/lib/format-time.ts`, and types from `shared/` with `@shared/`.
 
 ## How the parts depend on each other
 

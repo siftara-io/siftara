@@ -1,5 +1,6 @@
 import type { InboxSection } from "@shared/window-api.ts";
 import { MessageItem, type MessageActions } from "./MessageItem.tsx";
+import "./message-list.css";
 
 interface Props extends MessageActions {
   section: InboxSection;

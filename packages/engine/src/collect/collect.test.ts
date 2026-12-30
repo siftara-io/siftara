@@ -4,8 +4,8 @@ import path from "node:path";
 import type { Chat, Message, SourceEvents } from "@siftara/core";
 import { expect, onTestFinished, test } from "vitest";
 import { collect } from "./collect.ts";
-import { openDatabase } from "../storage/database.ts";
-import { MessageStore } from "../storage/message-store.ts";
+import { openDatabase } from "../storage/database/database.ts";
+import { MessageStore } from "../storage/message-store/message-store.ts";
 
 const chat: Chat = {
   source: "whatsapp",

@@ -1,4 +1,5 @@
 import { PRODUCT_NAME } from "@siftara/core";
+import "./brand.css";
 
 /** The same sieve as in the menu bar, with the last bar in gold. */
 export function Brand() {
