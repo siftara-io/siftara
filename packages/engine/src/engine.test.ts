@@ -38,5 +38,10 @@ test("contacts nobody when no account was ever linked", async () => {
   expect(() => {
     engine.setDone([1], "yes");
   }).toThrow();
+  expect(() => {
+    engine.saveMarkRead({ personal: true });
+  }).toThrow();
+  engine.saveMarkRead({ personal: false, groups: true });
+  expect(engine.inbox.markRead).toEqual({ personal: false, groups: true });
   await engine.close();
 });

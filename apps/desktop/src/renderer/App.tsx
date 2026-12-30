@@ -6,6 +6,7 @@ import { needsProfile, type View } from "@/features/inbox/views.ts";
 import { AppLayout } from "@/layouts/AppLayout.tsx";
 import { MessagesPage } from "@/pages/MessagesPage.tsx";
 import { ProfilePage } from "@/pages/ProfilePage.tsx";
+import { SettingsPage } from "@/pages/SettingsPage.tsx";
 import { WelcomePage } from "@/pages/WelcomePage.tsx";
 
 export function App() {
@@ -27,7 +28,12 @@ export function App() {
       onView={setChosen}
     >
       <ConnectionView connection={connection} onConnect={connect} />
-      {view === "profile" || needsProfile(view, profile) ? (
+      {view === "settings" ? (
+        <SettingsPage
+          markRead={inbox.markRead}
+          onSaveMarkRead={(changed) => window.siftara.saveMarkRead(changed)}
+        />
+      ) : view === "profile" || needsProfile(view, profile) ? (
         <ProfilePage
           profile={profile}
           onSave={(changed) => window.siftara.saveProfile(changed)}

@@ -29,6 +29,7 @@ test("starts with an offer to link WhatsApp, in a locked-down window", async ({
       "onConnection",
       "onInboxChange",
       "openInWhatsApp",
+      "saveMarkRead",
       "saveProfile",
       "setDone",
       "sort",

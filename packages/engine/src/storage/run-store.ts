@@ -176,7 +176,7 @@ export class RunStore {
       }));
   }
 
-  /** Only for the user's own lists. Nothing changes in WhatsApp. */
+  /** Only for the user's own lists. Telling WhatsApp is left to `ReadMarker`. */
   setDone(messageIds: readonly number[], isDone: boolean): void {
     const update = this.#db.prepare(
       "UPDATE messages SET done_at = ? WHERE id = ?",

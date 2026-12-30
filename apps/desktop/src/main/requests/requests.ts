@@ -24,6 +24,9 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
   answer(channels.setDone, (messageIds, isDone) => {
     engine.setDone(messageIds, isDone);
   });
+  answer(channels.saveMarkRead, (settings) => {
+    engine.saveMarkRead(settings);
+  });
   answer(channels.openInWhatsApp, (messageId) =>
     shell.openExternal(engine.linkTo(messageId)),
   );

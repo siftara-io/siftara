@@ -28,6 +28,8 @@ const api: WindowApi = {
     ipcRenderer.invoke(channels.findInWhatsApp, messageId) as Promise<void>,
   setDone: (messageIds, isDone) =>
     ipcRenderer.invoke(channels.setDone, messageIds, isDone) as Promise<void>,
+  saveMarkRead: (settings) =>
+    ipcRenderer.invoke(channels.saveMarkRead, settings) as Promise<void>,
   onInboxChange: (listener) => {
     const pass = () => {
       listener();

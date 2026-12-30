@@ -77,4 +77,12 @@ export const migrations: readonly string[] = [
   `,
   "ALTER TABLE chats ADD COLUMN phone TEXT",
   "ALTER TABLE messages ADD COLUMN done_at INTEGER",
+  `
+  CREATE TABLE mark_read_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    for_personal INTEGER NOT NULL,
+    for_groups INTEGER NOT NULL
+  ) STRICT;
+  INSERT INTO mark_read_settings VALUES (1, 1, 1);
+  `,
 ];

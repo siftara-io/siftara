@@ -47,7 +47,11 @@ test("several messages can be selected and marked as done together", async ({
   for (const box of await window.getByRole("checkbox").all()) await box.check();
   await window.getByRole("button", { name: "Mark as done" }).click();
   await expect(messagesIn(window)).toHaveCount(0);
-  await expect(window.getByText("2 messages marked as done.")).toBeVisible();
+  await expect(
+    window.getByText(
+      "2 messages marked as done, and soon as read in WhatsApp.",
+    ),
+  ).toBeVisible();
   await window.getByRole("button", { name: "Undo" }).click();
   await expect(messagesIn(window)).toHaveCount(2);
   await expect(window.getByRole("checkbox", { checked: true })).toHaveCount(0);
@@ -103,6 +107,32 @@ test("opens the chat, or copies words to search for, only when asked", async ({
     opened: ["whatsapp://send?phone=256700000000", "whatsapp://"],
     copied: ["Are you still coming tomorrow?"],
   });
+});
+
+test("marking as read in WhatsApp is on until it is turned off", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  const box = () =>
+    siftara.window.getByRole("checkbox", { name: "Personal messages" });
+  await list(siftara.window, "Settings").click();
+  await expect(box()).toBeChecked();
+  await expect(
+    siftara.window.getByRole("checkbox", { name: "Group messages" }),
+  ).toBeChecked();
+  await box().click();
+
+  await siftara.reopen();
+  await list(siftara.window, "Settings").click();
+  await expect(box()).not.toBeChecked();
+  await list(siftara.window, "Personal").click();
+  await siftara.window
+    .getByRole("button", { name: /^Done: Grace/ })
+    .first()
+    .click();
+  await expect(
+    siftara.window.getByText("1 message marked as done."),
+  ).toBeVisible();
 });
 
 test("remembers the theme after a restart", async ({ siftara }) => {

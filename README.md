@@ -8,12 +8,12 @@ Siftara is a private inbox that sifts your messages and shows you the few that m
 
 Privacy is the reason it exists. Many AI assistants send your data to models in the cloud. Siftara's model runs on your Mac, so your messages are never sent to an AI service.
 
-> **Status: early development.** The app links to WhatsApp, collects messages, and sorts and shows them. Sorting starts when you press a button, and nothing is marked as read in WhatsApp yet.
+> **Status: early development.** The app links to WhatsApp, collects messages, and sorts and shows them. Sorting starts when you press a button, and messages you mark as done are marked as read in WhatsApp.
 
 ## What works today
 
 - Links to a personal WhatsApp account as a linked device and collects private and group messages.
-- Leaves messages unread, and never sends, forwards or deletes anything.
+- Leaves messages unread until you mark them as done, and never sends, forwards or deletes anything.
 - Shows everything people sent you directly under **Personal**.
 - Sorts group messages into **Relevant**, **Not sure** and **Low priority**, based on what you say matters to you.
 - Lets you mark messages as done, one or several at a time, put them back, and open the chat in WhatsApp.
@@ -22,7 +22,6 @@ Privacy is the reason it exists. Many AI assistants send your data to models in 
 
 - Sorting by itself at 08:00, 13:00 and 19:00 Kampala time.
 - Correcting mistakes, so that sorting improves.
-- Marking messages as read in WhatsApp, only after you approve it.
 - Going beyond WhatsApp, starting with a read-only view of Google Calendar and then Gmail. The sign-in is built, but not in the app yet.
 
 The work is tracked in this repository's issues.

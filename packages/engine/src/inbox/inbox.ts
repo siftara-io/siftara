@@ -1,5 +1,6 @@
 import type { Category, Label } from "@siftara/core";
 import type { UserProfile } from "../classify/input.ts";
+import type { MarkReadSettings } from "../mark-read/settings.ts";
 import { readableText } from "./readable-text.ts";
 import type { ProfileStore } from "../storage/profile-store.ts";
 import type {
@@ -35,6 +36,7 @@ export interface InboxSection {
 
 export interface Inbox {
   profile: UserProfile | null;
+  markRead: MarkReadSettings;
   isSorting: boolean;
   unsorted: number;
   lastRun: FinishedRun | null;
@@ -49,6 +51,7 @@ export interface Inbox {
 export function readInbox(
   runs: RunStore,
   profiles: ProfileStore,
+  markRead: MarkReadSettings,
   isSorting: boolean,
 ): Inbox {
   const section = (label: Label): InboxSection => ({
@@ -59,6 +62,7 @@ export function readInbox(
   });
   return {
     profile: profiles.get(),
+    markRead,
     isSorting,
     unsorted: runs.countUnsorted(),
     lastRun: runs.lastFinished(),

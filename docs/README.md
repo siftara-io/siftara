@@ -9,7 +9,7 @@ flowchart LR
   DB --> S[Sort<br/>3 times a day]
   S --> DB
   DB --> I[Inbox window]
-  I -.->|only what you approve| R[Mark as read]
+  I -.->|only what you mark as done| R[Mark as read]
   R -.-> WA
 ```
 

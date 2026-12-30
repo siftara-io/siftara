@@ -8,7 +8,7 @@ erDiagram
   MESSAGE ||--o{ LABEL : receives
   RUN ||--o{ LABEL : produces
   MESSAGE ||--o{ CORRECTION : "corrected by you"
-  MESSAGE ||--o{ READ_REQUEST : "approved by you"
+  MESSAGE ||--o{ READ_REQUEST : "marked as done by you"
 ```
 
 | Stored        | Why                                                |
@@ -18,7 +18,7 @@ erDiagram
 | Runs          | When sorting ran, with which model, and any errors |
 | Labels        | The result, reason and confidence for each message |
 | Corrections   | What you changed, to improve later runs            |
-| Read requests | What you approved, and whether it worked           |
+| Read requests | What to mark as read, and whether it was sent      |
 
 The WhatsApp session is stored separately and encrypted, because it gives access to the account itself.
 

@@ -10,6 +10,7 @@ import { SelectionBar } from "@/features/inbox/selection/SelectionBar.tsx";
 import { useSelection } from "@/features/inbox/selection/use-selection.ts";
 import { SiftBar } from "@/features/inbox/sift-bar/SiftBar.tsx";
 import {
+  alsoMarksRead,
   isAboutGroups,
   sectionOf,
   viewText,
@@ -39,12 +40,13 @@ export function MessagesPage({
   const selection = useSelection(section.messages);
   const isDoneView = view === "done";
   const setDone = (ids: readonly number[], isDone: boolean) => {
+    const change = { ids, isDone, marksRead: alsoMarksRead(inbox, view) };
     onSetDone(ids, isDone).then(
       () => {
-        setLastChange({ ids, isDone, failed: false });
+        setLastChange({ ...change, failed: false });
       },
       () => {
-        setLastChange({ ids, isDone, failed: true });
+        setLastChange({ ...change, failed: true });
       },
     );
   };
