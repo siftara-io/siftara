@@ -528,6 +528,7 @@ button {
 
 .done-notice p {
   display: flex;
+  align-items: center;
   gap: 1rem;
   margin-top: 1rem;
   padding: 0.6rem 1.2rem;
@@ -541,6 +542,12 @@ button {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.done-notice .close {
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
 }
 
 /* Things to do or to know */

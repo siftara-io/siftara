@@ -4,7 +4,11 @@ import { DoneNotice } from "./DoneNotice.tsx";
 
 const render = (ids: number[], isDone: boolean, failed = false) =>
   renderToStaticMarkup(
-    <DoneNotice change={{ ids, isDone, failed }} onUndo={() => undefined} />,
+    <DoneNotice
+      change={{ ids, isDone, failed }}
+      onUndo={() => undefined}
+      onClose={() => undefined}
+    />,
   );
 
 test("says what happened and offers to undo it", () => {
@@ -17,4 +21,8 @@ test("does not pretend that something was saved", () => {
   const page = render([1], true, true);
   expect(page).toContain("could not be saved");
   expect(page).not.toContain("Undo");
+});
+
+test.each([false, true])("can be closed (failed: %s)", (failed) => {
+  expect(render([1], true, failed)).toContain('aria-label="Close"');
 });
