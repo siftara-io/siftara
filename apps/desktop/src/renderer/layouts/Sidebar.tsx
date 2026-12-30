@@ -51,6 +51,7 @@ export function Sidebar({ inbox, status, view, onView }: Props) {
           <li className="apart">
             {link("profile", <span>What matters to you</span>)}
           </li>
+          <li>{link("settings", <span>Settings</span>)}</li>
         </ul>
       </nav>
       <footer>

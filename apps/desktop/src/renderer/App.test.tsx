@@ -88,3 +88,17 @@ test("passes every action on to the engine", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(siftara.api.saveProfile).toHaveBeenCalledWith(inbox.profile);
 });
+
+test("the settings decide whether WhatsApp is told", async () => {
+  render(<App />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Settings" }),
+  );
+  await userEvent.click(
+    screen.getByRole("checkbox", { name: "Personal messages" }),
+  );
+  expect(siftara.api.saveMarkRead).toHaveBeenCalledWith({
+    personal: false,
+    groups: true,
+  });
+});

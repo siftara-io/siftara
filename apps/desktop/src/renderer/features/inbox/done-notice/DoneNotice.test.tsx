@@ -7,7 +7,7 @@ import { DoneNotice } from "./DoneNotice.tsx";
 const render = (ids: number[], isDone: boolean, failed = false) =>
   renderToStaticMarkup(
     <DoneNotice
-      change={{ ids, isDone, failed }}
+      change={{ ids, isDone, marksRead: false, failed }}
       onUndo={() => undefined}
       onClose={() => undefined}
     />,
@@ -39,7 +39,7 @@ test.each([
 ])("%s", (_case, failed, closed) => {
   vi.useFakeTimers();
   const onClose = vi.fn();
-  const change = { ids: [1], isDone: true, failed };
+  const change = { ids: [1], isDone: true, marksRead: false, failed };
   show(
     <DoneNotice change={change} onUndo={() => undefined} onClose={onClose} />,
   );
@@ -56,7 +56,7 @@ test.each([
 test("stays while a button in it has the focus", () => {
   vi.useFakeTimers();
   const onClose = vi.fn();
-  const change = { ids: [1], isDone: true, failed: false };
+  const change = { ids: [1], isDone: true, marksRead: false, failed: false };
   show(
     <DoneNotice change={change} onUndo={() => undefined} onClose={onClose} />,
   );
@@ -65,4 +65,18 @@ test("stays while a button in it has the focus", () => {
     vi.advanceTimersByTime(20_000);
   });
   expect(onClose).not.toHaveBeenCalled();
+});
+
+test("says that WhatsApp is told too", () => {
+  const change = { ids: [1, 2], isDone: true, marksRead: true, failed: false };
+  show(
+    <DoneNotice
+      change={change}
+      onUndo={() => undefined}
+      onClose={() => undefined}
+    />,
+  );
+  expect(screen.getByRole("status").textContent).toContain(
+    "2 messages marked as done, and soon as read in WhatsApp.",
+  );
 });

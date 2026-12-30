@@ -1,17 +1,19 @@
 # What Siftara may do
 
-| Action                                    | Allowed?                           |
-| ----------------------------------------- | ---------------------------------- |
-| Read and store messages                   | Yes                                |
-| Sort messages                             | Yes, with a model on your computer |
-| Mark messages as read                     | Only the ones you approve          |
-| Send, reply, forward, react or delete     | Never                              |
-| Open WhatsApp's own app                   | Only when you click a message      |
-| Copy words from a message                 | Only when you click to find it     |
-| Read your Google Calendar and email       | Only after you connect them        |
-| Change, send or delete anything in Google | Never                              |
-| Open your browser                         | Only to sign in to Google          |
-| Run commands or open any other app        | Never                              |
+| Action                                    | Allowed?                                            |
+| ----------------------------------------- | --------------------------------------------------- |
+| Read and store messages                   | Yes                                                 |
+| Sort messages                             | Yes, with a model on your computer                  |
+| Mark messages as read                     | Only the ones you mark as done. You can turn it off |
+| Send, reply, forward, react or delete     | Never                                               |
+| Open WhatsApp's own app                   | Only when you click a message                       |
+| Copy words from a message                 | Only when you click to find it                      |
+| Read your Google Calendar and email       | Only after you connect them                         |
+| Change, send or delete anything in Google | Never                                               |
+| Open your browser                         | Only to sign in to Google                           |
+| Run commands or open any other app        | Never                                               |
+
+Marking as read is on at first, with separate switches in Settings for personal and group messages. See [Marking as read](../how-it-works/5-marking-as-read.md).
 
 The code enforces these limits. They do not depend on the AI behaving well.
 

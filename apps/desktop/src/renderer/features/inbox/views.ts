@@ -9,7 +9,7 @@ export const messageViews = [
   "done",
 ] as const;
 export type MessageView = (typeof messageViews)[number];
-export type View = MessageView | "profile";
+export type View = MessageView | "profile" | "settings";
 
 export const viewText: Record<
   MessageView,
@@ -37,7 +37,7 @@ export const viewText: Record<
   },
   done: {
     title: "Done",
-    about: "Messages you have dealt with. In WhatsApp nothing changed.",
+    about: "Messages you have dealt with. You can put them back.",
     empty: "Messages you mark as done move here.",
   },
 };
@@ -50,6 +50,14 @@ export function sectionOf(inbox: Inbox, view: MessageView): InboxSection {
 
 export function isAboutGroups(view: MessageView): boolean {
   return view !== "personal" && view !== "done";
+}
+
+/** Whether marking a message in this list as done also marks it as read in WhatsApp. */
+export function alsoMarksRead(
+  { markRead }: Pick<Inbox, "markRead">,
+  view: MessageView,
+): boolean {
+  return isAboutGroups(view) ? markRead.groups : markRead.personal;
 }
 
 /** Groups cannot be sorted before this is known. Personal messages need no sorting. */

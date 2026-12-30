@@ -48,7 +48,13 @@ const answer = (label: string) =>
   });
 const sorterWith = (ask: () => Promise<string>, onProgress = () => undefined) =>
   new Sorter(runs, { name: "small", ask }, onProgress);
-const inbox = () => readInbox(runs, new ProfileStore(db), false);
+const inbox = () =>
+  readInbox(
+    runs,
+    new ProfileStore(db),
+    { personal: true, groups: true },
+    false,
+  );
 
 test("sorts what is new, newest first, and shows it with its reason", async () => {
   save("Older", 1);

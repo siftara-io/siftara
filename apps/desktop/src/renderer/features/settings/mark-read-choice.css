@@ -1,0 +1,26 @@
+.mark-read-choice {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.mark-read-choice legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.mark-read-choice label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+}
+
+.mark-read-choice input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--water);
+}

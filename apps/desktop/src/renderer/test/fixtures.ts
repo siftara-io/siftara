@@ -4,6 +4,7 @@ const empty: InboxSection = { total: 0, messages: [] };
 /** An inbox with nothing in it. */
 export const inbox: Inbox = {
   profile: { name: "Daniel", preferences: "Family plans" },
+  markRead: { personal: true, groups: true },
   isSorting: false,
   unsorted: 2,
   lastRun: null,

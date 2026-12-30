@@ -5,6 +5,8 @@ const SHOWN_MS = 8_000;
 export interface DoneChange {
   ids: readonly number[];
   isDone: boolean;
+  /** Whether WhatsApp is told too, a little later. */
+  marksRead: boolean;
   failed: boolean;
 }
 
@@ -57,9 +59,12 @@ export function DoneNotice({ change, onUndo, onClose }: Props) {
   );
 }
 
-function textFor({ ids, isDone, failed }: DoneChange): string {
+function textFor({ ids, isDone, marksRead, failed }: DoneChange): string {
   if (failed) return "This could not be saved. Try again.";
   const messages =
     ids.length === 1 ? "1 message" : `${String(ids.length)} messages`;
-  return isDone ? `${messages} marked as done.` : `${messages} put back.`;
+  if (!isDone) return `${messages} put back.`;
+  return marksRead
+    ? `${messages} marked as done, and soon as read in WhatsApp.`
+    : `${messages} marked as done.`;
 }

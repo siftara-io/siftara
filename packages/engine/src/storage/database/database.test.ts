@@ -22,6 +22,7 @@ test("creates a table for every kind of record", () => {
     "chats",
     "classifications",
     "corrections",
+    "mark_read_settings",
     "messages",
     "read_requests",
     "runs",

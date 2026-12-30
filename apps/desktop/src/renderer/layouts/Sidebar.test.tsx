@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar.tsx";
 const section = (total: number) => ({ total, messages: [] });
 const inbox: Inbox = {
   profile: null,
+  markRead: { personal: true, groups: true },
   isSorting: false,
   unsorted: 0,
   lastRun: null,

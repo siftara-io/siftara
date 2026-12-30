@@ -10,9 +10,12 @@ import { Connection, type ConnectionState } from "./collect/connection.ts";
 import { MOST_SHOWN, readInbox, type Inbox } from "./inbox/inbox.ts";
 import { searchPhrase } from "./inbox/search-phrase.ts";
 import { Sorter } from "./classify/sorter/sorter.ts";
+import { ReadMarker } from "./mark-read/read-marker.ts";
+import { markReadSettingsSchema } from "./mark-read/settings.ts";
 import { openDatabase } from "./storage/database/database.ts";
 import { MessageStore } from "./storage/message-store/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
+import { ReadRequestStore } from "./storage/read-request-store.ts";
 import { RunStore, type SavedMessage } from "./storage/run-store.ts";
 import { whatsAppLink } from "./inbox/whatsapp-link.ts";
 
@@ -42,6 +45,8 @@ export class Engine {
   readonly #runs: RunStore;
   readonly #profiles: ProfileStore;
   readonly #sorter: Sorter;
+  readonly #readRequests: ReadRequestStore;
+  readonly #readMarker: ReadMarker;
   readonly #onInboxChange: () => void;
 
   constructor({
@@ -57,7 +62,10 @@ export class Engine {
     this.#profiles = new ProfileStore(this.#db);
     this.#onInboxChange = onInboxChange;
     this.#sorter = new Sorter(this.#runs, new LocalModel(MODEL), onInboxChange);
-    this.#connection = new Connection(onConnection);
+    this.#connection = new Connection((state) => {
+      onConnection(state);
+      if (state.status === "connected") this.#readMarker.resume();
+    });
     this.#source = createWhatsAppSource({
       folder,
       protector,
@@ -65,6 +73,12 @@ export class Engine {
         this.#connection.setLinkCode(code);
       },
     });
+    this.#readRequests = new ReadRequestStore(this.#db);
+    this.#readMarker = new ReadMarker(
+      this.#readRequests,
+      () => this.#connection.state.status === "connected",
+      async (refs) => this.#source.actions.markRead?.(refs),
+    );
   }
 
   get connection(): ConnectionState {
@@ -83,7 +97,12 @@ export class Engine {
   }
 
   get inbox(): Inbox {
-    return readInbox(this.#runs, this.#profiles, this.#sorter.isSorting);
+    return readInbox(
+      this.#runs,
+      this.#profiles,
+      this.#readRequests.settings,
+      this.#sorter.isSorting,
+    );
   }
 
   /** Checks what it is given, because it comes from the window. */
@@ -100,9 +119,17 @@ export class Engine {
     this.#onInboxChange();
   }
 
-  /** Takes messages out of the lists, or puts them back. WhatsApp is not told. */
+  /** Takes messages out of the lists, or puts them back. Unless turned off, WhatsApp hears a little later that the done ones were read. */
   setDone(messageIds: unknown, isDone: unknown): void {
-    this.#runs.setDone(shownIds.parse(messageIds), z.boolean().parse(isDone));
+    const ids = shownIds.parse(messageIds);
+    const done = z.boolean().parse(isDone);
+    this.#runs.setDone(ids, done);
+    this.#readMarker.setDone(ids, done);
+    this.#onInboxChange();
+  }
+
+  saveMarkRead(settings: unknown): void {
+    this.#readMarker.saveSettings(markReadSettingsSchema.parse(settings));
     this.#onInboxChange();
   }
 
@@ -126,6 +153,7 @@ export class Engine {
 
   async close(): Promise<void> {
     this.#sorter.stop();
+    this.#readMarker.stop();
     await this.#source.stop();
     this.#db.close();
   }
