@@ -12,6 +12,8 @@ files:
 mac:
   # Always names the type of Mac, or the Intel installer would look like the usual one.
   artifactName: ${productName}-${version}-${arch}.${ext}
+  # Made from icon.svg: rsvg-convert -w 1024 -h 1024 icon.svg -o icon.png
+  icon: build/icon/icon.png
   category: public.app-category.productivity
   minimumSystemVersion: "13.0"
   target: dmg

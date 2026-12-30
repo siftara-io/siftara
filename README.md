@@ -1,3 +1,5 @@
+<img src="apps/desktop/build/icon/icon.svg" alt="Siftara logo: a sieve with one gold bar" width="112">
+
 # Siftara
 
 _Less noise. More signal._
