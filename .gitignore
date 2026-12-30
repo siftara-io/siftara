@@ -14,3 +14,6 @@ data/
 *.sqlite-*
 *.db
 *.db-*
+
+# The file of a Google project
+client_secret*.json

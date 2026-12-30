@@ -3,7 +3,7 @@ import prettier from "eslint-config-prettier";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-/** See "Two boundaries" in docs/infrastructure/code-layout.md. */
+/** See "Three boundaries" in docs/infrastructure/code-layout.md. */
 function forbidImports(files, libraries) {
   const message = "Another part of the project owns this library.";
   const group = libraries.flatMap((library) => [library, `${library}/*`]);
