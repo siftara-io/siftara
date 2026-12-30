@@ -12,6 +12,7 @@ siftara/
 ├── packages/
 │   ├── core/        shared message types
 │   ├── engine/      schedule, sorting and storage
+│   ├── secrets/     keeps sign-ins encrypted
 │   ├── sqlite/      opens private databases
 │   └── whatsapp/    the WhatsApp gateway
 └── docs/            these pages
@@ -24,7 +25,9 @@ flowchart LR
   engine --> core[packages/core]
   engine --> sqlite[packages/sqlite]
   whatsapp --> core
-  whatsapp --> sqlite
+  engine --> secrets[packages/secrets]
+  whatsapp --> secrets
+  secrets --> sqlite
   desktop --> core
 ```
 

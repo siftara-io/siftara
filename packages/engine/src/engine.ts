@@ -1,10 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { MessageSource } from "@siftara/core";
-import {
-  createWhatsAppSource,
-  hasSavedSession,
-  type KeyProtector,
-} from "@siftara/whatsapp";
+import type { KeyProtector } from "@siftara/secrets";
+import { createWhatsAppSource, hasSavedSession } from "@siftara/whatsapp";
 import { z } from "zod";
 import { userProfileSchema } from "./classify/input.ts";
 import { LocalModel } from "./classify/local-model.ts";

@@ -1,5 +1,5 @@
 import type { SourceEvents } from "@siftara/core";
-import { SessionLockedError } from "@siftara/whatsapp";
+import { SecretsLockedError } from "@siftara/secrets";
 import { expect, test } from "vitest";
 import { Connection, type ConnectionState } from "./connection.ts";
 
@@ -40,7 +40,7 @@ test("reports every change", async () => {
 });
 
 test.each([
-  [new SessionLockedError(new Error("refused")), "locked"],
+  [new SecretsLockedError(new Error("refused")), "locked"],
   [new Error("a private detail"), "failed"],
 ])("a failed start is shown, not thrown", async (failure, status) => {
   const { connection, start } = setUp(failure);

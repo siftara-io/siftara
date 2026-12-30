@@ -1,5 +1,5 @@
 import type { SourceStatus } from "@siftara/core";
-import { SessionLockedError } from "@siftara/whatsapp";
+import { SecretsLockedError } from "@siftara/secrets";
 
 export interface ConnectionState {
   /** "locked" means the Keychain did not unlock the saved session. */
@@ -29,7 +29,7 @@ export class Connection {
         this.setStatus(status);
       });
     } catch (error) {
-      this.setStatus(error instanceof SessionLockedError ? "locked" : "failed");
+      this.setStatus(error instanceof SecretsLockedError ? "locked" : "failed");
     }
   }
 

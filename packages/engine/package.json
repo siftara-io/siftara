@@ -6,6 +6,7 @@
   "exports": "./src/index.ts",
   "dependencies": {
     "@siftara/core": "workspace:*",
+    "@siftara/secrets": "workspace:*",
     "@siftara/sqlite": "workspace:*",
     "@siftara/whatsapp": "workspace:*",
     "zod": "4.6.7"

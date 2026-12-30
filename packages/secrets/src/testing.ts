@@ -1,4 +1,4 @@
-import type { KeyProtector } from "./session/key-protector.ts";
+import type { KeyProtector } from "./key-protector.ts";
 
 /** Stands in for the Keychain: reversible, but the key is not stored as it is. */
 export const fakeProtector: KeyProtector = {
