@@ -37,7 +37,7 @@ export const viewText: Record<
   },
   done: {
     title: "Done",
-    about: "Messages you have dealt with. You can put them back.",
+    about: "Messages you have dealt with.",
     empty: "Messages you mark as done move here.",
   },
 };

@@ -35,7 +35,8 @@ Each list has one row for each person or group, with the newest message and how 
 - Correct a label. Later runs take corrections into account.
 - Describe what matters to you, and set a chat to **always relevant** or **ignored**.
 - Open the chat in WhatsApp to answer. WhatsApp has no link to a group or to a single message, so **Find in WhatsApp** copies the first words for you to paste into its search.
-- Mark one message, a whole chat, the ones you select, or everything on the screen as **done**. It moves to the Done list, where you can put it back, alone or with others you select. WhatsApp is then told that you read them, [unless you turn that off](5-marking-as-read.md). A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
+- Mark one message, a whole chat, the ones you select, or everything on the screen as **done**. It moves to the Done list, and **Undo** brings it back while the notice is on the screen. WhatsApp is then told that you read them, [unless you turn that off](5-marking-as-read.md). A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
+- **Empty the Done list.** Siftara asks first, then erases what those messages said and who sent them from this Mac. It keeps only their WhatsApp IDs, so they do not appear again. WhatsApp keeps its own copy.
 
 The inbox also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
 

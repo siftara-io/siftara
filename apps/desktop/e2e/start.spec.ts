@@ -23,6 +23,7 @@ test("starts with an offer to link WhatsApp, in a locked-down window", async ({
   ).toEqual([
     [
       "connect",
+      "eraseDone",
       "findInWhatsApp",
       "getConnection",
       "getInbox",

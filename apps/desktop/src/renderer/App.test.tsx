@@ -100,6 +100,14 @@ test("passes every action on to the engine", async () => {
   expect(siftara.api.saveProfile).toHaveBeenCalledWith(inbox.profile);
 });
 
+test("empties the list of done messages", async () => {
+  siftara.answers.inbox = { ...inbox, done: { total: 1, messages: [message] } };
+  render(<App />);
+  for (const name of [/^Done/, "Empty this list", "Erase"])
+    await userEvent.click(await screen.findByRole("button", { name }));
+  expect(siftara.api.eraseDone).toHaveBeenCalledOnce();
+});
+
 test("the settings decide whether WhatsApp is told", async () => {
   render(<App />);
   await userEvent.click(

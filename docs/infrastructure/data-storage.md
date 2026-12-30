@@ -24,4 +24,6 @@ The WhatsApp session is stored separately and encrypted, because it gives access
 
 ## How long it is kept
 
+Emptying the Done list erases the text, sender names, labels and corrections of the messages in it at once. Only their IDs, chat and times stay, to recognise them if WhatsApp sends them again.
+
 Messages are deleted after 30 days by default, along with labels and corrections containing their text. One command unlinks WhatsApp and erases everything.

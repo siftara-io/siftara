@@ -21,6 +21,7 @@ const page = (
   change: Partial<Inbox> = {},
   view: MessageView = "relevant",
   onSetDone: () => Promise<void> = () => Promise.resolve(),
+  onEraseDone: () => Promise<void> = () => Promise.resolve(),
 ) => (
   <MessagesPage
     inbox={{ ...inbox, ...change }}
@@ -29,6 +30,7 @@ const page = (
     onOpen={() => undefined}
     onFind={() => Promise.resolve()}
     onSetDone={onSetDone}
+    onEraseDone={onEraseDone}
   />
 );
 const graceAndPeter = [
@@ -130,11 +132,24 @@ test("never offers to mark messages that are not on the screen", () => {
   expect(list).not.toContain("Mark all");
 });
 
-test("a done message can only be put back", () => {
-  const list = render({ done: relevant, profile: null }, "done");
-  expect(list).toContain("Put back</button>");
-  expect(list).not.toContain("Mark all");
-  expect(list).not.toContain("Sort now");
+test("done messages can only be read, or erased together", async () => {
+  const onEraseDone = vi.fn(() => Promise.resolve());
+  const done = { total: 3, messages: graceAndPeter };
+  show(page({ done, profile: null }, "done", undefined, onEraseDone));
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /^Done|^Mark|^Sort/ }),
+  ).toBeNull();
+  await userEvent.click(button("Empty this list"));
+  await userEvent.click(button("Erase"));
+  expect(onEraseDone).toHaveBeenCalledOnce();
+
+  await userEvent.click(button(/^Open: Grace/));
+  expect(screen.getByText("Hello?")).toBeDefined();
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /^Done|^Mark|^Empty/ }),
+  ).toBeNull();
 });
 
 test.each([
@@ -213,36 +228,30 @@ const showList = (
   view: MessageView,
   onSetDone: () => Promise<void>,
   personal = three,
-) => page({ personal, done: three }, view, onSetDone);
+) => page({ personal }, view, onSetDone);
 const tick = (id: number) =>
   userEvent.click(
     screen.getByRole("checkbox", { name: new RegExp(`Chat ${String(id)}`) }),
   );
 const ticked = () => screen.queryAllByRole("checkbox", { checked: true });
 
-test.each([
-  ["personal", "Mark as done", true],
-  ["done", "Put back", false],
-] as const)(
-  "in the %s list, acts on only the selected messages",
-  async (view, action, isDone) => {
-    const onSetDone = vi.fn(() => Promise.resolve());
-    const { rerender } = show(showList(view, onSetDone));
-    expect(screen.queryByRole("button", { name: action })).toBeNull();
-    await tick(1);
-    await tick(2);
-    await tick(3);
-    await tick(2);
-    expect(screen.getByText("2 messages selected")).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: action }));
-    expect(onSetDone).toHaveBeenCalledExactlyOnceWith([1, 3], isDone);
+test("acts on only the selected messages", async () => {
+  const onSetDone = vi.fn(() => Promise.resolve());
+  const { rerender } = show(showList("personal", onSetDone));
+  expect(screen.queryByRole("button", { name: "Mark as done" })).toBeNull();
+  await tick(1);
+  await tick(2);
+  await tick(3);
+  await tick(2);
+  expect(screen.getByText("2 messages selected")).toBeDefined();
+  await userEvent.click(button("Mark as done"));
+  expect(onSetDone).toHaveBeenCalledExactlyOnceWith([1, 3], true);
 
-    // They leave this list, and must not be selected if they return to it.
-    rerender(showList("relevant", onSetDone));
-    rerender(showList(view, onSetDone));
-    expect(ticked()).toHaveLength(0);
-  },
-);
+  // They leave this list, and must not be selected if they return to it.
+  rerender(showList("relevant", onSetDone));
+  rerender(showList("personal", onSetDone));
+  expect(ticked()).toHaveLength(0);
+});
 
 test("a selection can be cleared, and survives a failure", async () => {
   const onSetDone = vi.fn(() => Promise.reject(new Error("full disk")));

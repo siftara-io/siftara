@@ -8,6 +8,7 @@ import {
   DoneNotice,
   type DoneChange,
 } from "@/features/inbox/done-notice/DoneNotice.tsx";
+import { EmptyDone } from "@/features/inbox/empty-done/EmptyDone.tsx";
 import { MessageList } from "@/features/inbox/message-list/MessageList.tsx";
 import { SelectionBar } from "@/features/inbox/selection/SelectionBar.tsx";
 import { useSelection } from "@/features/inbox/selection/use-selection.ts";
@@ -27,6 +28,7 @@ interface Props {
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
   onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
+  onEraseDone: () => Promise<void>;
 }
 
 /** One list, by chat, or the messages of the chat that was opened in it. */
@@ -37,6 +39,7 @@ export function MessagesPage({
   onOpen,
   onFind,
   onSetDone,
+  onEraseDone,
 }: Props) {
   const [lastChange, setLastChange] = useState<DoneChange>();
   const [openChatId, setOpenChatId] = useState<string>();
@@ -60,12 +63,15 @@ export function MessagesPage({
       },
     );
   };
+  const markDone = (ids: readonly number[]) => {
+    setDone(ids, true);
+  };
   const hasMore = section.total > section.messages.length;
   const actions = {
     selectedIds: selection.ids,
     onToggle: selection.toggle,
     isDone: isDoneView,
-    onSetDone: setDone,
+    onDone: markDone,
   };
   return (
     <>
@@ -87,16 +93,16 @@ export function MessagesPage({
             className="secondary"
             onClick={() => {
               // Only what is on the screen, so nothing disappears unseen.
-              setDone(
-                messages.map(({ id }) => id),
-                true,
-              );
+              markDone(messages.map(({ id }) => id));
             }}
           >
             {hasMore
               ? `Mark these ${String(messages.length)} as done`
               : "Mark all as done"}
           </button>
+        )}
+        {isDoneView && !openChat && section.total > 0 && (
+          <EmptyDone total={section.total} onEmpty={onEraseDone} />
         )}
       </header>
       {isAboutGroups(view) && !openChat && (
@@ -124,11 +130,7 @@ export function MessagesPage({
         </p>
       )}
       <BottomBar>
-        <SelectionBar
-          selection={selection}
-          isDone={isDoneView}
-          onSetDone={setDone}
-        />
+        <SelectionBar selection={selection} onDone={markDone} />
         <DoneNotice
           change={lastChange}
           onUndo={({ ids, isDone }) => {

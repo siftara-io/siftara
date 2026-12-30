@@ -55,6 +55,7 @@ export function App() {
           onOpen={(id) => void window.siftara.openInWhatsApp(id)}
           onFind={(id) => window.siftara.findInWhatsApp(id)}
           onSetDone={(ids, isDone) => window.siftara.setDone(ids, isDone)}
+          onEraseDone={() => window.siftara.eraseDone()}
         />
       )}
     </AppLayout>

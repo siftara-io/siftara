@@ -3,16 +3,10 @@ import type { Selection } from "./use-selection.ts";
 
 interface Props {
   selection: Selection;
-  /** Whether this is the list of done messages. */
-  isDone: boolean;
-  onSetDone: (messageIds: readonly number[], isDone: boolean) => void;
+  onDone: (messageIds: readonly number[]) => void;
 }
 
-export function SelectionBar({
-  selection: { ids, clear },
-  isDone,
-  onSetDone,
-}: Props) {
+export function SelectionBar({ selection: { ids, clear }, onDone }: Props) {
   if (ids.length === 0) return null;
   return (
     <p>
@@ -20,10 +14,10 @@ export function SelectionBar({
       <button
         type="button"
         onClick={() => {
-          onSetDone(ids, !isDone);
+          onDone(ids);
         }}
       >
-        {isDone ? "Put back" : "Mark as done"}
+        Mark as done
       </button>
       <button type="button" onClick={clear}>
         Clear
