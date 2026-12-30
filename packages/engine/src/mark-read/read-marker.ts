@@ -2,8 +2,6 @@ import type { MessageRef } from "@siftara/core";
 import type { ReadRequestStore } from "../storage/read-request-store.ts";
 import type { MarkReadSettings } from "./settings.ts";
 
-/** Longer than the window offers to undo, because WhatsApp cannot take it back. */
-export const UNDO_MS = 10_000;
 export const RETRY_MS = 60_000;
 
 /** Tells WhatsApp which messages were read: only the ones the user marked as done. */
@@ -11,7 +9,7 @@ export class ReadMarker {
   readonly #requests: ReadRequestStore;
   readonly #isConnected: () => boolean;
   readonly #send: (refs: readonly MessageRef[]) => Promise<void>;
-  #timer: NodeJS.Timeout | undefined;
+  #retry: NodeJS.Timeout | undefined;
   #isSending = false;
   #isStopped = false;
 
@@ -28,46 +26,43 @@ export class ReadMarker {
   setDone(messageIds: readonly number[], isDone: boolean): void {
     this.#requests.withdraw(messageIds);
     if (isDone) this.#requests.add(messageIds);
-    this.#plan();
+    void this.#sendWaiting();
   }
 
   saveSettings(settings: MarkReadSettings): void {
     this.#requests.saveSettings(settings);
-    this.#plan();
+    void this.#sendWaiting();
   }
 
   /** Call it once connected, for what was waiting. */
   resume(): void {
-    this.#plan();
+    void this.#sendWaiting();
   }
 
   stop(): void {
     this.#isStopped = true;
-    clearTimeout(this.#timer);
+    clearTimeout(this.#retry);
   }
 
-  #plan(soonestMs = 0): void {
-    clearTimeout(this.#timer);
-    const first = this.#requests.firstWaitingSince();
-    if (first === null) return;
-    const wait = Math.max(soonestMs, first + UNDO_MS - Date.now());
-    this.#timer = setTimeout(() => void this.#sendDue(), wait);
-  }
-
-  async #sendDue(): Promise<void> {
-    // Whichever of the two ends the wait plans again.
+  async #sendWaiting(): Promise<void> {
+    // Being connected again starts it again, and so does marking another message.
     if (this.#isSending || !this.#isConnected()) return;
+    clearTimeout(this.#retry);
     this.#isSending = true;
-    let retryMs = 0;
     try {
-      const due = this.#requests.waitingSince(Date.now() - UNDO_MS);
-      if (due.length > 0) await this.#send(due.map(({ ref }) => ref));
-      if (!this.#isStopped) this.#requests.markSent(due.map(({ id }) => id));
+      // More can be marked as done while the first ones are being sent.
+      let waiting = this.#requests.waiting();
+      while (waiting.length > 0) {
+        await this.#send(waiting.map(({ ref }) => ref));
+        if (this.#isStopped) return;
+        this.#requests.markSent(waiting.map(({ id }) => id));
+        waiting = this.#requests.waiting();
+      }
     } catch {
-      retryMs = RETRY_MS;
+      if (this.#isStopped) return;
+      this.#retry = setTimeout(() => void this.#sendWaiting(), RETRY_MS);
     } finally {
       this.#isSending = false;
     }
-    if (!this.#isStopped) this.#plan(retryMs);
   }
 }

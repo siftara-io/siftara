@@ -119,7 +119,7 @@ export class Engine {
     this.#onInboxChange();
   }
 
-  /** Takes messages out of the lists, or puts them back. Unless turned off, WhatsApp hears a little later that the done ones were read. */
+  /** Takes messages out of the lists, or puts them back. Unless turned off, WhatsApp is told that the done ones were read. */
   setDone(messageIds: unknown, isDone: unknown): void {
     const ids = shownIds.parse(messageIds);
     const done = z.boolean().parse(isDone);

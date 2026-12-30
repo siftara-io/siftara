@@ -75,22 +75,13 @@ export class ReadRequestStore {
     });
   }
 
-  firstWaitingSince(): number | null {
-    const row = this.#db
-      .prepare(`SELECT min(requested_at) AS first FROM ${WAITING}`)
-      .get();
-    const first = row?.["first"];
-    return typeof first === "number" ? first : null;
-  }
-
-  /** The ones requested at this time or before. */
-  waitingSince(time: number): ReadRequest[] {
+  waiting(): ReadRequest[] {
     return this.#db
       .prepare(
         `SELECT messages.*, read_requests.id AS request_id FROM ${WAITING}
-         AND requested_at <= ? ORDER BY read_requests.id`,
+         ORDER BY read_requests.id`,
       )
-      .all(time)
+      .all()
       .map((row) => ({
         id: Number(row["request_id"]),
         ref: toMessage(row).ref,
