@@ -128,6 +128,12 @@ export class Engine {
     this.#onInboxChange();
   }
 
+  /** Erases the done messages from this Mac. It changes nothing in WhatsApp. */
+  eraseDone(): void {
+    this.#runs.eraseDone();
+    this.#onInboxChange();
+  }
+
   saveMarkRead(settings: unknown): void {
     this.#readMarker.saveSettings(markReadSettingsSchema.parse(settings));
     this.#onInboxChange();

@@ -5,27 +5,27 @@ import { message } from "@/test/fixtures.ts";
 import { MessageItem } from "./MessageItem.tsx";
 
 const show = (change = {}, onFind = () => Promise.resolve()) => {
-  const onSetDone = vi.fn();
+  const onDone = vi.fn();
   render(
     <MessageItem
       message={{ ...message, ...change }}
       isDone={false}
       isSelected={false}
       onToggle={() => undefined}
-      onSetDone={onSetDone}
+      onDone={onDone}
       onOpen={() => undefined}
       onFind={onFind}
     />,
   );
-  return onSetDone;
+  return onDone;
 };
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 test("marks only its own message as done", async () => {
-  const onSetDone = show({ id: 7 });
+  const onDone = show({ id: 7 });
   await click(/^Done: Aunt Rose/);
-  expect(onSetDone).toHaveBeenCalledExactlyOnceWith([7], true);
+  expect(onDone).toHaveBeenCalledExactlyOnceWith([7]);
 });
 
 test("a long message opens and folds again", async () => {

@@ -5,9 +5,9 @@ import type { Conversation } from "./conversations.ts";
 
 export interface ConversationActions {
   onOpenChat: (chatId: string) => void;
-  /** Whether this is the list of done messages. */
+  /** Whether this is the list of done messages, which can only be read. */
   isDone: boolean;
-  onSetDone: (messageIds: readonly number[], isDone: boolean) => void;
+  onDone: (messageIds: readonly number[]) => void;
   onToggle: (messageIds: readonly number[]) => void;
 }
 
@@ -21,7 +21,7 @@ export function ConversationItem({
   selectedIds,
   isDone,
   onOpenChat,
-  onSetDone,
+  onDone,
   onToggle,
 }: Props) {
   const ids = messages.map(({ id }) => id);
@@ -29,17 +29,19 @@ export function ConversationItem({
   const about = `${name}, ${countMessages(ids.length)}`;
   return (
     <li>
-      <input
-        type="checkbox"
-        aria-label={`Select: ${about}`}
-        checked={selected === ids.length}
-        ref={(box) => {
-          if (box) box.indeterminate = selected > 0 && selected < ids.length;
-        }}
-        onChange={() => {
-          onToggle(ids);
-        }}
-      />
+      {!isDone && (
+        <input
+          type="checkbox"
+          aria-label={`Select: ${about}`}
+          checked={selected === ids.length}
+          ref={(box) => {
+            if (box) box.indeterminate = selected > 0 && selected < ids.length;
+          }}
+          onChange={() => {
+            onToggle(ids);
+          }}
+        />
+      )}
       <button
         type="button"
         className="conversation"
@@ -61,16 +63,18 @@ export function ConversationItem({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        className="secondary"
-        aria-label={`${isDone ? "Put back" : "Done"}: ${about}`}
-        onClick={() => {
-          onSetDone(ids, !isDone);
-        }}
-      >
-        {isDone ? "Put back" : "Done"}
-      </button>
+      {!isDone && (
+        <button
+          type="button"
+          className="secondary"
+          aria-label={`Done: ${about}`}
+          onClick={() => {
+            onDone(ids);
+          }}
+        >
+          Done
+        </button>
+      )}
     </li>
   );
 }

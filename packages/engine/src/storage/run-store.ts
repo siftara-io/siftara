@@ -55,7 +55,7 @@ const LABELLED = `classifications
   JOIN chats USING (source, chat_id)
   WHERE type = 'group' AND label = ? AND done_at IS NULL`;
 
-const DONE = `${MESSAGES} WHERE done_at IS NOT NULL`;
+const DONE = `${MESSAGES} WHERE done_at IS NOT NULL AND is_erased = 0`;
 
 /** Runs, and the labels they gave. */
 export class RunStore {
@@ -126,7 +126,8 @@ export class RunStore {
       .prepare(
         `SELECT earlier.* FROM messages AS earlier
          JOIN messages AS this USING (source, chat_id)
-         WHERE this.id = ? AND (earlier.sent_at, earlier.id) < (this.sent_at, this.id)
+         WHERE this.id = ? AND earlier.is_erased = 0
+           AND (earlier.sent_at, earlier.id) < (this.sent_at, this.id)
          ORDER BY earlier.sent_at DESC, earlier.id DESC LIMIT ?`,
       )
       .all(id, count)
@@ -179,12 +180,30 @@ export class RunStore {
   /** Only for the user's own lists. Telling WhatsApp is left to `ReadMarker`. */
   setDone(messageIds: readonly number[], isDone: boolean): void {
     const update = this.#db.prepare(
-      "UPDATE messages SET done_at = ? WHERE id = ?",
+      "UPDATE messages SET done_at = ? WHERE id = ? AND is_erased = 0",
     );
     const doneAt = isDone ? Date.now() : null;
     inTransaction(this.#db, () => {
       for (const id of messageIds) update.run(doneAt, id);
     });
+  }
+
+  /**
+   * Erases what the done messages said, who sent them and everything derived from that.
+   * Their IDs stay, so that WhatsApp sending them again does not make them new.
+   */
+  eraseDone(): void {
+    const done = `SELECT messages.id FROM ${DONE}`;
+    inTransaction(this.#db, () => {
+      this.#db.exec(`
+        DELETE FROM classifications WHERE message_id IN (${done});
+        DELETE FROM corrections WHERE message_id IN (${done});
+        UPDATE messages SET is_erased = 1, sender_name = NULL,
+          content = '{"kind":"deleted"}' WHERE id IN (${done});
+      `);
+    });
+    // Recent changes are also in a separate file, which would keep the old text for a while.
+    this.#db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   }
 
   countDone(): number {

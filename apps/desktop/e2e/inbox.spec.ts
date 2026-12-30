@@ -17,7 +17,7 @@ async function sayWhatMatters(window: Page): Promise<void> {
   await expect(window.getByText("Saved.")).toBeVisible();
 }
 
-test("a message marked as done stays done after a restart, and can be put back", async ({
+test("a message marked as done stays done after a restart, until the list is emptied", async ({
   siftara,
 }) => {
   await siftara.openWithMessages();
@@ -38,10 +38,12 @@ test("a message marked as done stays done after a restart, and can be put back",
   await expect(messagesIn(siftara.window)).toContainText([
     "Are you still coming tomorrow?",
   ]);
-  await siftara.window.getByRole("button", { name: /^Put back/ }).click();
+  await siftara.window.getByRole("button", { name: "Empty this list" }).click();
+  await siftara.window.getByRole("button", { name: "Erase" }).click();
+  await expect(messagesIn(siftara.window)).toHaveCount(0);
   await list(siftara.window, "Personal").click();
-  await openChat(siftara.window, "Grace, 2 messages");
-  await expect(messagesIn(siftara.window)).toHaveCount(2);
+  await openChat(siftara.window, "Grace, 1 message");
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
 });
 
 test("several messages can be selected and marked as done together", async ({

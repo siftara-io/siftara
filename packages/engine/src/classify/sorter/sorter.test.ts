@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -238,6 +238,37 @@ test("a done message comes back when it is edited, but not when it is deleted", 
   expect(inbox()).toMatchObject({ unsorted: 0, done: { total: 2 } });
   messages.edit(edited, { kind: "text", text: "Lunch at 2" });
   expect(inbox()).toMatchObject({ unsorted: 1, done: { total: 1 } });
+});
+
+test("erasing leaves nothing of the done messages, and they never return", async () => {
+  const secret = messageWith("Secret plan", { sentAt: 1 });
+  messages.save(secret, chat);
+  save("Kept", 2);
+  await sorterWith(() => Promise.resolve(answer("relevant"))).run(user);
+  runs.setDone([1], true);
+  runs.eraseDone();
+  expect(inbox().done).toEqual({ total: 0, messages: [] });
+  const tables = ["messages", "classifications"].flatMap((table) =>
+    db
+      .prepare(
+        `SELECT * FROM ${table} WHERE ${table === "messages" ? "id" : "message_id"} = 1`,
+      )
+      .all(),
+  );
+  expect(JSON.stringify(tables)).not.toMatch(/plan|Aunt Rose|Because/);
+  for (const file of readdirSync(folder))
+    expect(readFileSync(path.join(folder, file), "latin1")).not.toContain(
+      "Secret plan",
+    );
+
+  // WhatsApp sends it again, its sender edits it, and an old Undo arrives.
+  messages.save(secret, chat);
+  messages.edit(secret.ref, { kind: "text", text: "Secret plan B" });
+  runs.setDone([1], false);
+  const { unsorted, done, sections } = inbox();
+  expect([unsorted, done.total]).toEqual([0, 0]);
+  expect(sections.relevant.messages.map(({ text }) => text)).toEqual(["Kept"]);
+  expect(runs.messagesBefore(2, 5)).toEqual([]);
 });
 
 test("a done message comes back when it can be decrypted after all", () => {

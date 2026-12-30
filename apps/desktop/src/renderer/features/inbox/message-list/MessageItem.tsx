@@ -7,9 +7,9 @@ import { WhatsAppLinks } from "./WhatsAppLinks.tsx";
 export interface MessageActions {
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
-  /** Whether this is the list of done messages. */
+  /** Whether this is the list of done messages, which can only be read. */
   isDone: boolean;
-  onSetDone: (messageIds: readonly number[], isDone: boolean) => void;
+  onDone: (messageIds: readonly number[]) => void;
   onToggle: (messageIds: readonly number[]) => void;
 }
 
@@ -22,7 +22,7 @@ export function MessageItem({
   message,
   isSelected,
   isDone,
-  onSetDone,
+  onDone,
   onToggle,
   onOpen,
   onFind,
@@ -32,29 +32,33 @@ export function MessageItem({
   const from = sender ?? chat;
   return (
     <li>
-      <input
-        type="checkbox"
-        aria-label={`Select: ${from}, ${formatTime(sentAt)}`}
-        checked={isSelected}
-        onChange={() => {
-          onToggle([message.id]);
-        }}
-      />
+      {!isDone && (
+        <input
+          type="checkbox"
+          aria-label={`Select: ${from}, ${formatTime(sentAt)}`}
+          checked={isSelected}
+          onChange={() => {
+            onToggle([message.id]);
+          }}
+        />
+      )}
       <Avatar name={from} isGroup={false} />
       <div className="message">
         <p className="origin">
           <strong>{from}</strong>
           <time className="quiet">{formatTime(sentAt)}</time>
-          <button
-            type="button"
-            className="secondary"
-            aria-label={`${isDone ? "Put back" : "Done"}: ${from}, ${formatTime(sentAt)}`}
-            onClick={() => {
-              onSetDone([message.id], !isDone);
-            }}
-          >
-            {isDone ? "Put back" : "Done"}
-          </button>
+          {!isDone && (
+            <button
+              type="button"
+              className="secondary"
+              aria-label={`Done: ${from}, ${formatTime(sentAt)}`}
+              onClick={() => {
+                onDone([message.id]);
+              }}
+            >
+              Done
+            </button>
+          )}
         </p>
         <MessageText text={text} />
         <div className="message-foot">
