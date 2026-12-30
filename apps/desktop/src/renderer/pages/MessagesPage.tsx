@@ -1,10 +1,13 @@
 import { useState } from "react";
 import type { Inbox } from "@shared/window-api.ts";
+import { BottomBar } from "@/features/inbox/bottom-bar/BottomBar.tsx";
 import {
   DoneNotice,
   type DoneChange,
 } from "@/features/inbox/done-notice/DoneNotice.tsx";
 import { MessageList } from "@/features/inbox/message-list/MessageList.tsx";
+import { SelectionBar } from "@/features/inbox/selection/SelectionBar.tsx";
+import { useSelection } from "@/features/inbox/selection/use-selection.ts";
 import { SiftBar } from "@/features/inbox/sift-bar/SiftBar.tsx";
 import {
   isAboutGroups,
@@ -33,6 +36,7 @@ export function MessagesPage({
   const [lastChange, setLastChange] = useState<DoneChange>();
   const { title, about, empty } = viewText[view];
   const section = sectionOf(inbox, view);
+  const selection = useSelection(section.messages);
   const isDoneView = view === "done";
   const setDone = (ids: readonly number[], isDone: boolean) => {
     onSetDone(ids, isDone).then(
@@ -76,16 +80,25 @@ export function MessagesPage({
         onOpen={onOpen}
         onFind={onFind}
         onSetDone={setDone}
+        selectedIds={selection.ids}
+        onToggle={selection.toggle}
       />
-      <DoneNotice
-        change={lastChange}
-        onUndo={({ ids, isDone }) => {
-          setDone(ids, !isDone);
-        }}
-        onClose={() => {
-          setLastChange(undefined);
-        }}
-      />
+      <BottomBar>
+        <SelectionBar
+          selection={selection}
+          isDone={isDoneView}
+          onSetDone={setDone}
+        />
+        <DoneNotice
+          change={lastChange}
+          onUndo={({ ids, isDone }) => {
+            setDone(ids, !isDone);
+          }}
+          onClose={() => {
+            setLastChange(undefined);
+          }}
+        />
+      </BottomBar>
     </>
   );
 }

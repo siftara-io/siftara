@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import "./done-notice.css";
 
 const SHOWN_MS = 8_000;
 
@@ -30,7 +29,7 @@ export function DoneNotice({ change, onUndo, onClose }: Props) {
     };
   }, [change]);
   return (
-    <div ref={notice} role="status" className="done-notice">
+    <div ref={notice} role="status">
       {change && (
         <p>
           {textFor(change)}

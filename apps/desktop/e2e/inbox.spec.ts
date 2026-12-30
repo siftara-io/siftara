@@ -38,6 +38,21 @@ test("a message marked as done stays done after a restart, and can be put back",
   await expect(messagesIn(siftara.window)).toHaveCount(2);
 });
 
+test("several messages can be selected and marked as done together", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  const { window } = siftara;
+  await list(window, "Personal").click();
+  for (const box of await window.getByRole("checkbox").all()) await box.check();
+  await window.getByRole("button", { name: "Mark as done" }).click();
+  await expect(messagesIn(window)).toHaveCount(0);
+  await expect(window.getByText("2 messages marked as done.")).toBeVisible();
+  await window.getByRole("button", { name: "Undo" }).click();
+  await expect(messagesIn(window)).toHaveCount(2);
+  await expect(window.getByRole("checkbox", { checked: true })).toHaveCount(0);
+});
+
 test("sorts group messages by what matters to the user", async ({
   siftara,
 }) => {

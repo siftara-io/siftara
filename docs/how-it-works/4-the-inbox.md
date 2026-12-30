@@ -33,7 +33,7 @@ A menu on the side lists personal, relevant, uncertain and low-priority messages
 - Correct a label. Later runs take corrections into account.
 - Describe what matters to you, and set a chat to **always relevant** or **ignored**.
 - Open the chat in WhatsApp to answer. WhatsApp has no link to a group or to a single message, so **Find in WhatsApp** copies the first words for you to paste into its search.
-- Mark a message, or everything on the screen, as **done**. It moves to the Done list, where you can put it back. This changes nothing in WhatsApp. A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
+- Mark one message, the ones you select, or everything on the screen as **done**. It moves to the Done list, where you can put it back, alone or with others you select. This changes nothing in WhatsApp. A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
 - Mark messages as read.
 
 The inbox also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
