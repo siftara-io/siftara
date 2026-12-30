@@ -35,7 +35,7 @@ siftara/
 | `lib/`        | Helpers without any React                                       |
 | `test/`       | Examples that several tests share                               |
 
-A test sits next to the file it covers. Import from another folder with `@/`, such as `@/lib/format-time.ts`, and types from `shared/` with `@shared/`.
+A file and its test share a folder. Import from another folder with `@/`, such as `@/lib/format-time.ts`, and types from `shared/` with `@shared/`.
 
 ## How the parts depend on each other
 
