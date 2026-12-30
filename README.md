@@ -16,7 +16,7 @@ Privacy is the reason it exists. Many AI assistants send your data to models in 
 - Leaves messages unread, and never sends, forwards or deletes anything.
 - Shows everything people sent you directly under **Personal**.
 - Sorts group messages into **Relevant**, **Not sure** and **Low priority**, based on what you say matters to you.
-- Lets you mark messages as done, put them back, and open the chat in WhatsApp.
+- Lets you mark messages as done, one or several at a time, put them back, and open the chat in WhatsApp.
 
 ## What comes next
 

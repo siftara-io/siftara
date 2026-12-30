@@ -10,22 +10,34 @@ export interface MessageActions {
   /** Whether this is the list of done messages. */
   isDone: boolean;
   onSetDone: (messageIds: readonly number[], isDone: boolean) => void;
+  onToggle: (messageId: number) => void;
 }
 
 interface Props extends MessageActions {
   message: InboxMessage;
+  isSelected: boolean;
 }
 
 export function MessageItem({
   message,
+  isSelected,
   isDone,
   onSetDone,
+  onToggle,
   onOpen,
   onFind,
 }: Props) {
   const { chat, sender, sentAt, text, why } = message;
   return (
     <li>
+      <input
+        type="checkbox"
+        aria-label={`Select: ${chat}, ${formatTime(sentAt)}`}
+        checked={isSelected}
+        onChange={() => {
+          onToggle(message.id);
+        }}
+      />
       <span
         aria-hidden
         className={`avatar tone-${String(tone(chat))} ${sender ? "group" : ""}`}

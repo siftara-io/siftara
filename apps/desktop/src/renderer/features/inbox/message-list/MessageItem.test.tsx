@@ -10,6 +10,8 @@ const show = (change = {}, onFind = () => Promise.resolve()) => {
     <MessageItem
       message={{ ...message, ...change }}
       isDone={false}
+      isSelected={false}
+      onToggle={() => undefined}
       onSetDone={onSetDone}
       onOpen={() => undefined}
       onFind={onFind}

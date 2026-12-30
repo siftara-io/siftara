@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { render as show, screen, userEvent } from "@/test/dom.ts";
 import type { Inbox, InboxSection } from "@shared/window-api.ts";
-import { inbox } from "@/test/fixtures.ts";
+import { inbox, message } from "@/test/fixtures.ts";
 import { MessagesPage } from "./MessagesPage.tsx";
 import type { MessageView } from "@/features/inbox/views.ts";
 
@@ -157,4 +157,79 @@ test("undo puts back exactly what was marked", async () => {
 test("says when marking failed", async () => {
   await markAll(() => Promise.reject(new Error("full disk")));
   expect(screen.getByText(/could not be saved/)).toBeDefined();
+});
+
+const three: InboxSection = {
+  total: 3,
+  messages: [1, 2, 3].map((id) => ({
+    ...message,
+    id,
+    chat: `Chat ${String(id)}`,
+  })),
+};
+const showList = (
+  view: MessageView,
+  onSetDone: () => Promise<void>,
+  personal = three,
+) => (
+  <MessagesPage
+    inbox={{ ...inbox, personal, done: three }}
+    view={view}
+    onSort={() => undefined}
+    onOpen={() => undefined}
+    onFind={() => Promise.resolve()}
+    onSetDone={onSetDone}
+  />
+);
+const tick = (id: number) =>
+  userEvent.click(
+    screen.getByRole("checkbox", { name: new RegExp(`Chat ${String(id)}`) }),
+  );
+const ticked = () => screen.queryAllByRole("checkbox", { checked: true });
+
+test.each([
+  ["personal", "Mark as done", true],
+  ["done", "Put back", false],
+] as const)(
+  "in the %s list, acts on only the selected messages",
+  async (view, action, isDone) => {
+    const onSetDone = vi.fn(() => Promise.resolve());
+    const { rerender } = show(showList(view, onSetDone));
+    expect(screen.queryByRole("button", { name: action })).toBeNull();
+    await tick(1);
+    await tick(2);
+    await tick(3);
+    await tick(2);
+    expect(screen.getByText("2 selected")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: action }));
+    expect(onSetDone).toHaveBeenCalledExactlyOnceWith([1, 3], isDone);
+
+    // They leave this list, and must not be selected if they return to it.
+    rerender(showList("relevant", onSetDone));
+    rerender(showList(view, onSetDone));
+    expect(ticked()).toHaveLength(0);
+  },
+);
+
+test("a selection can be cleared, and survives a failure", async () => {
+  const onSetDone = vi.fn(() => Promise.reject(new Error("full disk")));
+  show(showList("personal", onSetDone));
+  await tick(1);
+  await userEvent.click(screen.getByRole("button", { name: "Mark as done" }));
+  expect(screen.getByText(/could not be saved/)).toBeDefined();
+  expect(ticked()).toHaveLength(1);
+  await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(ticked()).toHaveLength(0);
+});
+
+test("never marks a selected message that has left the screen", async () => {
+  const onSetDone = vi.fn(() => Promise.resolve());
+  const { rerender } = show(showList("personal", onSetDone));
+  await tick(1);
+  await tick(2);
+  const left = { total: 2, messages: three.messages.slice(1) };
+  rerender(showList("personal", onSetDone, left));
+  expect(screen.getByText("1 selected")).toBeDefined();
+  await userEvent.click(screen.getByRole("button", { name: "Mark as done" }));
+  expect(onSetDone).toHaveBeenCalledExactlyOnceWith([2], true);
 });
