@@ -5,8 +5,8 @@ import type { Conversation } from "./conversations.ts";
 
 export interface ConversationActions {
   onOpenChat: (chatId: string) => void;
-  /** Whether this is the list of done messages, which can only be read. */
-  isDone: boolean;
+  /** Whether these can be selected and marked as done. */
+  canBeDone: boolean;
   onDone: (messageIds: readonly number[]) => void;
   onToggle: (messageIds: readonly number[]) => void;
 }
@@ -19,7 +19,7 @@ interface Props extends ConversationActions {
 export function ConversationItem({
   conversation: { chatId, name, isGroup, messages, latest },
   selectedIds,
-  isDone,
+  canBeDone,
   onOpenChat,
   onDone,
   onToggle,
@@ -29,7 +29,7 @@ export function ConversationItem({
   const about = `${name}, ${countMessages(ids.length)}`;
   return (
     <li>
-      {!isDone && (
+      {canBeDone && (
         <input
           type="checkbox"
           aria-label={`Select: ${about}`}
@@ -63,7 +63,7 @@ export function ConversationItem({
           </span>
         </span>
       </button>
-      {!isDone && (
+      {canBeDone && (
         <button
           type="button"
           className="secondary"

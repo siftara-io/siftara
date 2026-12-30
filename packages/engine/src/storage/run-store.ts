@@ -22,6 +22,7 @@ export interface SavedMessage {
   id: number;
   message: Message;
   chat: Chat;
+  isPinned: boolean;
 }
 
 export interface UnsortedMessage extends SavedMessage {
@@ -55,7 +56,11 @@ const LABELLED = `classifications
   JOIN chats USING (source, chat_id)
   WHERE type = 'group' AND label = ? AND done_at IS NULL`;
 
-const DONE = `${MESSAGES} WHERE done_at IS NOT NULL AND is_erased = 0`;
+/** Pinned ones are kept out, so that emptying this list never takes them. */
+const DONE = `${MESSAGES}
+  WHERE done_at IS NOT NULL AND pinned_at IS NULL AND is_erased = 0`;
+
+const PINNED = `${MESSAGES} WHERE pinned_at IS NOT NULL`;
 
 /** Runs, and the labels they gave. */
 export class RunStore {
@@ -221,6 +226,29 @@ export class RunStore {
       .map(toSaved);
   }
 
+  setPinned(messageId: number, isPinned: boolean): void {
+    this.#db
+      .prepare(
+        "UPDATE messages SET pinned_at = ? WHERE id = ? AND is_erased = 0",
+      )
+      .run(isPinned ? Date.now() : null, messageId);
+  }
+
+  countPinned(): number {
+    return this.#count(PINNED);
+  }
+
+  /** The last one pinned comes first. */
+  pinned(limit: number): SavedMessage[] {
+    return this.#db
+      .prepare(
+        `SELECT ${SAVED} FROM ${PINNED}
+         ORDER BY pinned_at DESC, messages.id DESC LIMIT ?`,
+      )
+      .all(limit)
+      .map(toSaved);
+  }
+
   countPersonal(): number {
     return this.#count(PERSONAL);
   }
@@ -242,7 +270,12 @@ export class RunStore {
 }
 
 function toSaved(row: Row): SavedMessage {
-  return { id: Number(row["id"]), message: toMessage(row), chat: toChat(row) };
+  return {
+    id: Number(row["id"]),
+    message: toMessage(row),
+    chat: toChat(row),
+    isPinned: row["pinned_at"] !== null,
+  };
 }
 
 function toClassification(row: Row): Classification {

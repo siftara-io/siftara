@@ -30,6 +30,7 @@ export interface InboxMessage {
   opensChat: boolean;
   /** Whether it has words that WhatsApp's search can find. */
   canBeFound: boolean;
+  isPinned: boolean;
 }
 
 export interface InboxSection {
@@ -48,6 +49,8 @@ export interface Inbox {
   personal: InboxSection;
   /** Group messages, by the label they were given. */
   sections: Record<Label, InboxSection>;
+  /** What the user wants to keep at hand, done or not. */
+  pinned: InboxSection;
   /** What the user has dealt with. It is in no other list. */
   done: InboxSection;
 }
@@ -74,6 +77,10 @@ export function readInbox(
       total: runs.countPersonal(),
       messages: runs.personal(MOST_SHOWN).map(withoutReason),
     },
+    pinned: {
+      total: runs.countPinned(),
+      messages: runs.pinned(MOST_SHOWN).map(withoutReason),
+    },
     done: {
       total: runs.countDone(),
       messages: runs.done(MOST_SHOWN).map(withoutReason),
@@ -89,7 +96,7 @@ export function readInbox(
 const withoutReason = (message: SavedMessage) => toInboxMessage(message, null);
 
 function toInboxMessage(
-  { id, message, chat }: SavedMessage,
+  { id, message, chat, isPinned }: SavedMessage,
   why: InboxMessage["why"],
 ): InboxMessage {
   const isGroup = chat.type === "group";
@@ -104,5 +111,6 @@ function toInboxMessage(
     why: why && { category: why.category, reason: why.reason },
     opensChat: opensChat(chat),
     canBeFound: searchPhrase(message.content) !== null,
+    isPinned,
   };
 }

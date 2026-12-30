@@ -31,6 +31,8 @@ export interface WindowApi {
   findInWhatsApp(messageId: number): Promise<void>;
   /** Takes messages out of the lists, or puts them back. The done ones are then marked as read in WhatsApp, unless that is off. */
   setDone(messageIds: readonly number[], isDone: boolean): Promise<void>;
+  /** Keeps a message in the list of pinned ones, or stops doing so. */
+  setPinned(messageId: number, isPinned: boolean): Promise<void>;
   /** Erases the done messages from this Mac for good. It changes nothing in WhatsApp. */
   eraseDone(): Promise<void>;
   /** Whether marking as done also marks as read in WhatsApp. */
@@ -49,6 +51,7 @@ export const channels = {
   openInWhatsApp: "siftara:open-in-whatsapp",
   findInWhatsApp: "siftara:find-in-whatsapp",
   setDone: "siftara:set-done",
+  setPinned: "siftara:set-pinned",
   eraseDone: "siftara:erase-done",
   saveMarkRead: "siftara:save-mark-read",
   inboxChanged: "siftara:inbox-changed",

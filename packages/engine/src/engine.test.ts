@@ -38,6 +38,13 @@ test("contacts nobody when no account was ever linked", async () => {
   expect(() => {
     engine.setDone([1], "yes");
   }).toThrow();
+  for (const [id, isPinned] of [
+    ["1", true],
+    [1, "yes"],
+  ])
+    expect(() => {
+      engine.setPinned(id, isPinned);
+    }).toThrow();
   expect(() => {
     engine.saveMarkRead({ personal: true });
   }).toThrow();

@@ -271,6 +271,28 @@ test("erasing leaves nothing of the done messages, and they never return", async
   expect(runs.messagesBefore(2, 5)).toEqual([]);
 });
 
+test("a pinned message stays, even when it is done and that list is emptied", () => {
+  for (const [index, text] of ["First", "Second", "Third"].entries())
+    save(text, index);
+  runs.setPinned(1, true);
+  expect(inbox().unsorted).toBe(3);
+  runs.setDone([1, 2], true);
+  expect(inbox().done.messages.map(({ text }) => text)).toEqual(["Second"]);
+  runs.eraseDone();
+  expect(inbox().pinned).toMatchObject({
+    total: 1,
+    messages: [{ text: "First", isPinned: true }],
+  });
+
+  // Nothing is left of an erased message to pin.
+  runs.setPinned(2, true);
+  runs.setPinned(1, false);
+  expect(inbox().pinned.total).toBe(0);
+  expect(inbox().done.messages).toMatchObject([
+    { text: "First", isPinned: false },
+  ]);
+});
+
 test("a done message comes back when it can be decrypted after all", () => {
   const unreadable = messageWith("", { content: { kind: "undecrypted" } });
   const personal = { ...chat, type: "private" as const };

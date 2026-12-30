@@ -67,6 +67,31 @@ test("several messages can be selected and marked as done together", async ({
   await expect(window.getByRole("checkbox", { checked: true })).toHaveCount(0);
 });
 
+test("a pinned message stays after its chat is done and erased", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  await list(siftara.window, "Personal").click();
+  await openChat(siftara.window, "Grace");
+  await messagesIn(siftara.window)
+    .filter({ hasText: "Mum is asking" })
+    .getByRole("button", { name: /^Pin/ })
+    .click();
+  await siftara.window
+    .getByRole("button", { name: "Mark all as done" })
+    .click();
+  await list(siftara.window, "Done").click();
+  await expect(messagesIn(siftara.window)).toContainText("Are you still");
+  await siftara.window.getByRole("button", { name: "Empty this list" }).click();
+  await siftara.window.getByRole("button", { name: "Erase" }).click();
+  await expect(messagesIn(siftara.window)).toHaveCount(0);
+
+  await siftara.reopen();
+  await list(siftara.window, "Pinned").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
+  await expect(messagesIn(siftara.window)).toContainText("Mum is asking");
+});
+
 test("sorts group messages by what matters to the user", async ({
   siftara,
 }) => {

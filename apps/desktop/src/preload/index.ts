@@ -28,6 +28,12 @@ const api: WindowApi = {
     ipcRenderer.invoke(channels.findInWhatsApp, messageId) as Promise<void>,
   setDone: (messageIds, isDone) =>
     ipcRenderer.invoke(channels.setDone, messageIds, isDone) as Promise<void>,
+  setPinned: (messageId, isPinned) =>
+    ipcRenderer.invoke(
+      channels.setPinned,
+      messageId,
+      isPinned,
+    ) as Promise<void>,
   eraseDone: () => ipcRenderer.invoke(channels.eraseDone) as Promise<void>,
   saveMarkRead: (settings) =>
     ipcRenderer.invoke(channels.saveMarkRead, settings) as Promise<void>,

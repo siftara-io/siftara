@@ -30,6 +30,7 @@ const page = (
     onOpen={() => undefined}
     onFind={() => Promise.resolve()}
     onSetDone={onSetDone}
+    onPin={() => undefined}
     onEraseDone={onEraseDone}
   />
 );
@@ -117,6 +118,19 @@ test("shows a group message with its sender, category and reason", async () => {
   expect(chat).toContain("Family Group</h2>");
   expect(chat).toContain("Aunt Rose");
   expect(chat).toContain("family</span> A family event");
+});
+
+test("shows pinned messages in full, with their chat, and only unpins them", () => {
+  const pinned = {
+    total: 2,
+    messages: [{ ...message, id: 9, isPinned: true }, ...relevant.messages],
+  };
+  const list = render({ pinned, profile: null }, "pinned");
+  expect(list.match(/<li>/g)).toHaveLength(2);
+  expect(list).toContain("Family Group");
+  expect(list).toContain("Unpin</button>");
+  expect(list).toContain("Find in WhatsApp");
+  expect(list).not.toMatch(/checkbox|Done<|Mark all|Sort now|Empty this/);
 });
 
 test("offers to mark a whole list only when there is something in it", () => {

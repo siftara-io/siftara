@@ -85,12 +85,14 @@ test("passes every action on to the engine", async () => {
     /^Open: /,
     "Open chat in WhatsApp",
     "Find in WhatsApp",
+    /^Pin: /,
     /^Done: /,
   ])
     await userEvent.click(screen.getByRole("button", { name }));
   expect(siftara.api.sort).toHaveBeenCalledOnce();
   expect(siftara.api.openInWhatsApp).toHaveBeenCalledWith(1);
   expect(siftara.api.findInWhatsApp).toHaveBeenCalledWith(1);
+  expect(siftara.api.setPinned).toHaveBeenCalledWith(1, true);
   expect(siftara.api.setDone).toHaveBeenCalledWith([1], true);
 
   await userEvent.click(

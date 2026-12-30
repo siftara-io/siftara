@@ -24,6 +24,9 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
   answer(channels.setDone, (messageIds, isDone) => {
     engine.setDone(messageIds, isDone);
   });
+  answer(channels.setPinned, (messageId, isPinned) => {
+    engine.setPinned(messageId, isPinned);
+  });
   answer(channels.eraseDone, () => {
     engine.eraseDone();
   });
