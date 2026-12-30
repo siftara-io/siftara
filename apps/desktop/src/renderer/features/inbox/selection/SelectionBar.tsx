@@ -1,3 +1,4 @@
+import { countMessages } from "@/lib/count-messages.ts";
 import type { Selection } from "./use-selection.ts";
 
 interface Props {
@@ -15,7 +16,7 @@ export function SelectionBar({
   if (ids.length === 0) return null;
   return (
     <p>
-      <span>{ids.length} selected</span>
+      <span>{countMessages(ids.length)} selected</span>
       <button
         type="button"
         onClick={() => {

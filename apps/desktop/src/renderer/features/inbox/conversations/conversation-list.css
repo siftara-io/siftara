@@ -1,0 +1,57 @@
+.messages.conversations li {
+  padding: 0;
+  align-items: center;
+}
+
+.messages.conversations input {
+  margin: 0;
+}
+
+.conversation {
+  display: flex;
+  flex: 1;
+  gap: 0.95rem;
+  min-width: 0;
+  padding: 0.95rem 0.5rem;
+  border-radius: 0.75rem;
+  text-align: left;
+}
+
+.conversation:hover {
+  background: var(--raised);
+}
+
+.amount {
+  flex: none;
+  padding: 0 0.5rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--raised);
+}
+
+.conversation:hover .amount {
+  background: var(--line);
+}
+
+.preview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.back {
+  flex-basis: 100%;
+}
+
+.empty {
+  padding: 3.5rem 1rem;
+  border-radius: 1rem;
+  text-align: center;
+  color: var(--quiet);
+  background: var(--raised);
+}

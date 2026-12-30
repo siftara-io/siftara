@@ -9,10 +9,16 @@ import { ProfilePage } from "@/pages/ProfilePage.tsx";
 import { SettingsPage } from "@/pages/SettingsPage.tsx";
 import { WelcomePage } from "@/pages/WelcomePage.tsx";
 
+interface Place {
+  /** Undefined until the user has chosen. */
+  chosen?: View;
+  visit: number;
+}
+
 export function App() {
   const connection = useConnection();
   const inbox = useInbox();
-  const [chosen, setChosen] = useState<View>();
+  const [{ chosen, visit }, setPlace] = useState<Place>({ visit: 0 });
   if (!connection || !inbox) return null;
 
   const connect = () => void window.siftara.connect();
@@ -25,7 +31,10 @@ export function App() {
       inbox={inbox}
       status={connection.status}
       view={view}
-      onView={setChosen}
+      visit={visit}
+      onView={(chosen) => {
+        setPlace({ chosen, visit: visit + 1 });
+      }}
     >
       <ConnectionView connection={connection} onConnect={connect} />
       {view === "settings" ? (

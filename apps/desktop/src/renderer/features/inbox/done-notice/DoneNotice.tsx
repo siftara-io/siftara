@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
+import { countMessages } from "@/lib/count-messages.ts";
 
 const SHOWN_MS = 8_000;
 
@@ -61,8 +62,7 @@ export function DoneNotice({ change, onUndo, onClose }: Props) {
 
 function textFor({ ids, isDone, marksRead, failed }: DoneChange): string {
   if (failed) return "This could not be saved. Try again.";
-  const messages =
-    ids.length === 1 ? "1 message" : `${String(ids.length)} messages`;
+  const messages = countMessages(ids.length);
   if (!isDone) return `${messages} put back.`;
   return marksRead
     ? `${messages} marked as done, and soon as read in WhatsApp.`

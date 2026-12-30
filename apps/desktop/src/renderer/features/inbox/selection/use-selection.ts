@@ -4,7 +4,8 @@ import { useState } from "react";
 export interface Selection {
   /** In the order of the list. */
   ids: readonly number[];
-  toggle: (messageId: number) => void;
+  /** Selects all of these, or none of them if all were selected. */
+  toggle: (messageIds: readonly number[]) => void;
   clear: () => void;
 }
 
@@ -15,11 +16,12 @@ export function useSelection(messages: readonly InboxMessage[]): Selection {
   if (ids.length < selected.size) setSelected(new Set(ids));
   return {
     ids,
-    toggle: (messageId) => {
+    toggle: (messageIds) => {
       setSelected((before) => {
-        const after = new Set(before);
-        if (!after.delete(messageId)) after.add(messageId);
-        return after;
+        const toggled = new Set(messageIds);
+        return toggled.isSubsetOf(before)
+          ? before.difference(toggled)
+          : before.union(toggled);
       });
     },
     clear: () => {

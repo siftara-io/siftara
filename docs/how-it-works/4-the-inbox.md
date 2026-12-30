@@ -5,7 +5,7 @@ The inbox is the main window of the Siftara app. It answers one question: _is th
 ```text
 Smart Inbox                          Sorted at 19:00
 Personal
-Grace                                          18:50
+Grace  3                                       18:50
 Are you still coming tomorrow?
 
 86 new     3 relevant     5 uncertain     78 low priority
@@ -25,6 +25,8 @@ _The messages are invented._
 
 A menu on the side lists personal, relevant, uncertain and low-priority messages with a count for each, so nothing hides unseen. Above the group messages, a bar shows how they divide up, and fills while sorting runs. The window follows the light or dark theme of your Mac, or the one you choose.
 
+Each list has one row for each person or group, with the newest message and how many there are. Open it to read its messages in that list.
+
 ## What you can do
 
 - Read every personal message as soon as it arrives, without waiting for sorting.
@@ -33,7 +35,7 @@ A menu on the side lists personal, relevant, uncertain and low-priority messages
 - Correct a label. Later runs take corrections into account.
 - Describe what matters to you, and set a chat to **always relevant** or **ignored**.
 - Open the chat in WhatsApp to answer. WhatsApp has no link to a group or to a single message, so **Find in WhatsApp** copies the first words for you to paste into its search.
-- Mark one message, the ones you select, or everything on the screen as **done**. It moves to the Done list, where you can put it back, alone or with others you select. WhatsApp is then told that you read them, [unless you turn that off](5-marking-as-read.md). A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
+- Mark one message, a whole chat, the ones you select, or everything on the screen as **done**. It moves to the Done list, where you can put it back, alone or with others you select. WhatsApp is then told that you read them, [unless you turn that off](5-marking-as-read.md). A done message returns by itself only if its sender edits it, or if it could not be decrypted before and now can.
 
 The inbox also tells you when WhatsApp is disconnected, the model is not running or a run failed, so an empty inbox is never mistaken for a quiet day.
 

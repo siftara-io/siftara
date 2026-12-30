@@ -3,8 +3,11 @@ import { expect, test } from "./siftara.ts";
 
 const list = (window: Page, name: string) =>
   window.getByRole("navigation").getByRole("button", { name });
+/** The chats in a list, or the messages of the chat that is open. */
 const messagesIn = (window: Page) =>
   window.getByRole("main").getByRole("listitem");
+const openChat = (window: Page, name: string) =>
+  window.getByRole("button", { name: `Open: ${name}` }).click();
 
 async function sayWhatMatters(window: Page): Promise<void> {
   await list(window, "What matters to you").click();
@@ -19,6 +22,8 @@ test("a message marked as done stays done after a restart, and can be put back",
 }) => {
   await siftara.openWithMessages();
   await list(siftara.window, "Personal").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
+  await openChat(siftara.window, "Grace");
   await expect(messagesIn(siftara.window)).toHaveCount(2);
   const markDone = siftara.window.getByRole("button", { name: /^Done: Grace/ });
   await markDone.first().click();
@@ -35,6 +40,7 @@ test("a message marked as done stays done after a restart, and can be put back",
   ]);
   await siftara.window.getByRole("button", { name: /^Put back/ }).click();
   await list(siftara.window, "Personal").click();
+  await openChat(siftara.window, "Grace, 2 messages");
   await expect(messagesIn(siftara.window)).toHaveCount(2);
 });
 
@@ -44,6 +50,7 @@ test("several messages can be selected and marked as done together", async ({
   await siftara.openWithMessages();
   const { window } = siftara;
   await list(window, "Personal").click();
+  await openChat(window, "Grace");
   for (const box of await window.getByRole("checkbox").all()) await box.check();
   await window.getByRole("button", { name: "Mark as done" }).click();
   await expect(messagesIn(window)).toHaveCount(0);
@@ -53,6 +60,7 @@ test("several messages can be selected and marked as done together", async ({
     ),
   ).toBeVisible();
   await window.getByRole("button", { name: "Undo" }).click();
+  await openChat(window, "Grace");
   await expect(messagesIn(window)).toHaveCount(2);
   await expect(window.getByRole("checkbox", { checked: true })).toHaveCount(0);
 });
@@ -74,6 +82,7 @@ test("sorts group messages by what matters to the user", async ({
   await expect(window.getByText("Everything is sorted.")).toBeVisible();
   await expect(messagesIn(window)).toHaveCount(1);
   await expect(messagesIn(window)).toContainText("Senior engineer wanted");
+  await openChat(window, "Tech Jobs");
   await expect(messagesIn(window)).toContainText("It is about work.");
   await list(window, "Low priority").click();
   await expect(messagesIn(window)).toContainText("Good morning everyone");
@@ -97,6 +106,7 @@ test("opens the chat, or copies words to search for, only when asked", async ({
   await siftara.openWithMessages();
   const { window } = siftara;
   await list(window, "Personal").click();
+  await openChat(window, "Grace");
   expect(await siftara.outside()).toEqual({ opened: [], copied: [] });
   const click = (name: string) =>
     messagesIn(window).first().getByRole("button", { name }).click();
