@@ -13,7 +13,7 @@ import {
 } from "baileys";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { WhatsAppGateway, type Socket } from "./gateway.ts";
-import { fakeProtector, refusingProtector } from "./testing.ts";
+import { fakeProtector, refusingProtector } from "@siftara/secrets/testing";
 
 class FakeSocket {
   readonly ev = new EventEmitter();

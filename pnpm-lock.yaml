@@ -269,6 +269,9 @@ importers:
       '@siftara/core':
         specifier: workspace:*
         version: link:../core
+      '@siftara/secrets':
+        specifier: workspace:*
+        version: link:../secrets
       '@siftara/sqlite':
         specifier: workspace:*
         version: link:../sqlite
@@ -279,6 +282,12 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/secrets:
+    dependencies:
+      '@siftara/sqlite':
+        specifier: workspace:*
+        version: link:../sqlite
+
   packages/sqlite: {}
 
   packages/whatsapp:
@@ -286,9 +295,9 @@ importers:
       '@siftara/core':
         specifier: workspace:*
         version: link:../core
-      '@siftara/sqlite':
+      '@siftara/secrets':
         specifier: workspace:*
-        version: link:../sqlite
+        version: link:../secrets
       baileys:
         specifier: 7.3.1
         version: 7.3.1

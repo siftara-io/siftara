@@ -1,10 +1,10 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { SecretsLockedError } from "@siftara/secrets";
+import { fakeProtector, refusingProtector } from "@siftara/secrets/testing";
 import { proto, type SignalDataTypeMap } from "baileys";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { fakeProtector, refusingProtector } from "../testing.ts";
-import { SessionLockedError } from "./key-protector.ts";
 import { hasSavedSession, SessionStore } from "./session-store.ts";
 
 let folder: string;
@@ -114,7 +114,7 @@ test("a refused Keychain prompt keeps the session for another try", async () => 
   store.close();
   await expect(
     SessionStore.open(folder, refusingProtector),
-  ).rejects.toBeInstanceOf(SessionLockedError);
+  ).rejects.toBeInstanceOf(SecretsLockedError);
   store = await SessionStore.open(folder, fakeProtector);
   expect(store.loadCredentials().me?.id).toBe("me@example");
 });

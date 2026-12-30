@@ -1,4 +1,5 @@
 import type { MessageRef, MessageSource, SourceEvents } from "@siftara/core";
+import type { KeyProtector } from "@siftara/secrets";
 import {
   DisconnectReason,
   isJidGroup,
@@ -12,8 +13,7 @@ import { isIgnoredChat } from "./convert.ts";
 import { isWantedHistory } from "./history.ts";
 import { reportReceived } from "./receive.ts";
 import { reconnectDelay } from "./reconnect-policy.ts";
-import type { KeyProtector } from "./session/key-protector.ts";
-import { SessionStore } from "./session/session-store.ts";
+import { SessionStore } from "./session-store.ts";
 import { silentLogger } from "./silent-logger.ts";
 import { SOURCE_NAME } from "./source-name.ts";
 
