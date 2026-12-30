@@ -11,11 +11,15 @@ import type {
 import { searchPhrase } from "./search-phrase.ts";
 import { opensChat } from "./whatsapp-link.ts";
 
-export const MOST_SHOWN = 100;
+/** In each list. The window shows them by chat, so even this many stay easy to read. */
+export const MOST_SHOWN = 500;
 
 export interface InboxMessage {
   id: number;
+  /** Only to tell chats apart, because two can have the same name. Not to be shown. */
+  chatId: string;
   chat: string;
+  isGroup: boolean;
   /** Null in a private chat, where the chat already names the sender. */
   sender: string | null;
   sentAt: number;
@@ -91,7 +95,9 @@ function toInboxMessage(
   const isGroup = chat.type === "group";
   return {
     id,
+    chatId: chat.chatId,
     chat: chat.name ?? (isGroup ? "Unnamed group" : "Unknown sender"),
+    isGroup,
     sender: isGroup ? message.senderName : null,
     sentAt: message.sentAt,
     text: readableText(message.content),

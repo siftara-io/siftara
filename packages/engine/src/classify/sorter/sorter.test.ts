@@ -75,7 +75,9 @@ test("sorts what is new, newest first, and shows it with its reason", async () =
     total: 1,
     messages: [
       {
+        chatId: chat.chatId,
         chat: "Family Group",
+        isGroup: true,
         sender: "Aunt Rose",
         text: "Newer",
         why: { category: "family", reason: "Because" },

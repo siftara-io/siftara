@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
-import { render as show, screen, userEvent } from "@/test/dom.ts";
-import type { Inbox, InboxSection } from "@shared/window-api.ts";
+import { act, render as show, screen, userEvent } from "@/test/dom.ts";
+import type { Inbox, InboxMessage, InboxSection } from "@shared/window-api.ts";
 import { inbox, message } from "@/test/fixtures.ts";
 import { MessagesPage } from "./MessagesPage.tsx";
 import type { MessageView } from "@/features/inbox/views.ts";
@@ -11,87 +11,145 @@ const relevant: InboxSection = {
   total: 1,
   messages: [
     {
-      id: 1,
-      chat: "Family Group",
-      sender: "Aunt Rose",
-      sentAt: 1,
+      ...message,
       text: 'Lunch? <img src="https://example.com/x.png"> https://example.com',
-      why: { category: "family", reason: "A family event" },
-      opensChat: false,
-      canBeFound: true,
     },
   ],
 };
 
-const render = (change: Partial<Inbox> = {}, view: MessageView = "relevant") =>
-  renderToStaticMarkup(
-    <MessagesPage
-      inbox={{ ...inbox, ...change }}
-      view={view}
-      onSort={() => undefined}
-      onOpen={() => undefined}
-      onFind={() => Promise.resolve()}
-      onSetDone={() => Promise.resolve()}
-    />,
+const page = (
+  change: Partial<Inbox> = {},
+  view: MessageView = "relevant",
+  onSetDone: () => Promise<void> = () => Promise.resolve(),
+) => (
+  <MessagesPage
+    inbox={{ ...inbox, ...change }}
+    view={view}
+    onSort={() => undefined}
+    onOpen={() => undefined}
+    onFind={() => Promise.resolve()}
+    onSetDone={onSetDone}
+  />
+);
+const graceAndPeter = [
+  { id: 1, chatId: "grace", chat: "Grace", text: "Are you coming?" },
+  { id: 2, chatId: "peter", chat: "Peter", text: "Thanks!" },
+  { id: 3, chatId: "grace", chat: "Grace", text: "Hello?" },
+].map((change) => ({ ...message, isGroup: false, sender: null, ...change }));
+const render = (change?: Partial<Inbox>, view?: MessageView) =>
+  renderToStaticMarkup(page(change, view));
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+
+/** The page of a chat, as HTML. */
+const openChat = async (change: Partial<Inbox>, view?: MessageView) => {
+  const { container } = show(page(change, view));
+  await userEvent.click(button(/^Open: /));
+  return container.innerHTML;
+};
+const withRelevant = (change: Partial<InboxMessage> = {}): Partial<Inbox> => ({
+  sections: {
+    ...inbox.sections,
+    relevant: {
+      total: 1,
+      messages: relevant.messages.map((shown) => ({ ...shown, ...change })),
+    },
+  },
+});
+
+test("lists a chat once, with its latest message and how many there are", () => {
+  const list = render(
+    { personal: { total: 3, messages: graceAndPeter } },
+    "personal",
   );
-
-test("shows a message with its chat, category and reason", () => {
-  const page = render({ sections: { ...inbox.sections, relevant } });
-  expect(page).toContain("Relevant</h2>");
-  expect(page).toContain("Family Group");
-  expect(page).toContain("Aunt Rose");
-  expect(page).toContain("family</span> A family event");
+  expect(list.match(/<li>/g)).toHaveLength(2);
+  expect(list).toContain('"Open: Grace, 2 messages"');
+  expect(list).toContain("Are you coming?");
+  expect(list).not.toContain("Hello?");
+  expect(list).toContain('"Open: Peter, 1 message"');
+  expect(list).not.toContain("Sort now");
 });
 
-test("shows personal messages without a reason or sorting", () => {
-  const [message] = relevant.messages;
-  if (!message) throw new Error("There is no example");
-  const personal = {
-    total: 1,
-    messages: [{ ...message, chat: "Grace", sender: null, why: null }],
+test("opens a chat to show only its messages, and goes back", async () => {
+  show(page({ personal: { total: 3, messages: graceAndPeter } }, "personal"));
+  await userEvent.click(button("Open: Grace, 2 messages"));
+  expect(screen.getByRole("heading", { name: "Grace" })).toBeDefined();
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getByText("Hello?")).toBeDefined();
+  expect(document.activeElement).toBe(button("‹ Personal"));
+  await userEvent.click(button("‹ Personal"));
+  expect(screen.getByRole("heading", { name: "Personal" })).toBeDefined();
+  expect(button("Open: Peter, 1 message")).toBeDefined();
+});
+
+test("marks the messages of one chat as done, from the list or inside it", async () => {
+  const onSetDone = vi.fn(() => Promise.resolve());
+  const personal = { total: 3, messages: graceAndPeter };
+  show(page({ personal }, "personal", onSetDone));
+  await userEvent.click(button("Done: Grace, 2 messages"));
+  await userEvent.click(button("Open: Grace, 2 messages"));
+  await userEvent.click(button("Mark all as done"));
+  expect(onSetDone.mock.calls).toEqual([
+    [[1, 3], true],
+    [[1, 3], true],
+  ]);
+});
+
+test("returns to the list once a chat is empty, and stays there", () => {
+  const all = { total: 3, messages: graceAndPeter };
+  const { rerender } = show(page({ personal: all }, "personal"));
+  act(() => {
+    button(/^Open: Peter/).click();
+  });
+  const rest = {
+    total: 2,
+    messages: graceAndPeter.filter(({ id }) => id !== 2),
   };
-  const page = render({ personal }, "personal");
-  expect(page).toContain("Grace");
-  expect(page).not.toContain("A family event");
-  expect(page).not.toContain("Sort now");
+  rerender(page({ personal: rest }, "personal"));
+  expect(screen.getByRole("heading", { name: "Personal" })).toBeDefined();
+  rerender(page({ personal: all }, "personal"));
+  expect(screen.getByRole("heading", { name: "Personal" })).toBeDefined();
 });
 
-test("a message can be marked as done, alone or with the whole list", () => {
-  const page = render({ sections: { ...inbox.sections, relevant } });
-  expect(page).toContain("Done</button>");
-  expect(page).toContain("Mark all as done</button>");
+test("shows a group message with its sender, category and reason", async () => {
+  const chat = await openChat(withRelevant());
+  expect(chat).toContain("Family Group</h2>");
+  expect(chat).toContain("Aunt Rose");
+  expect(chat).toContain("family</span> A family event");
+});
+
+test("offers to mark a whole list only when there is something in it", () => {
+  expect(render(withRelevant())).toContain("Mark all as done</button>");
   expect(render()).not.toContain("Mark all");
 });
 
 test("never offers to mark messages that are not on the screen", () => {
   const section = { ...relevant, total: 250 };
-  const page = render({ sections: { ...inbox.sections, relevant: section } });
-  expect(page).toContain("Mark these 1 as done</button>");
-  expect(page).not.toContain("Mark all");
+  const list = render({ sections: { ...inbox.sections, relevant: section } });
+  expect(list).toContain("Mark these 1 as done</button>");
+  expect(list).toContain("Only the newest 1 of 250 messages");
+  expect(list).not.toContain("Mark all");
 });
 
 test("a done message can only be put back", () => {
-  const page = render({ done: relevant, profile: null }, "done");
-  expect(page).toContain("Put back</button>");
-  expect(page).not.toContain("Mark all");
-  expect(page).not.toContain("Sort now");
+  const list = render({ done: relevant, profile: null }, "done");
+  expect(list).toContain("Put back</button>");
+  expect(list).not.toContain("Mark all");
+  expect(list).not.toContain("Sort now");
 });
 
-test("folds a long message, and says so", () => {
-  const [message] = relevant.messages;
-  if (!message) throw new Error("There is no example");
-  const page = (text: string) => {
-    const section = { total: 1, messages: [{ ...message, text }] };
-    return render({ sections: { ...inbox.sections, relevant: section } });
-  };
-  expect(page("Short")).not.toContain("Show all");
-  expect(page("Long ".repeat(200))).toContain("Show all</button>");
+test.each([
+  ["Short", false],
+  ["Long ".repeat(200), true],
+])("folds a long message, and says so", async (text, isFolded) => {
+  const chat = await openChat(withRelevant({ text }));
+  expect(chat.includes("Show all</button>")).toBe(isFolded);
 });
 
-test("shows text only as text, without images or links", () => {
-  const page = render({ sections: { ...inbox.sections, relevant } });
-  expect(page).toContain("&lt;img");
-  expect(page).not.toMatch(/<img|<a /);
+test("shows text only as text, without images or links", async () => {
+  for (const html of [render(withRelevant()), await openChat(withRelevant())]) {
+    expect(html).toContain("&lt;img");
+    expect(html).not.toMatch(/<img|<a /);
+  }
 });
 
 test.each([
@@ -101,15 +159,9 @@ test.each([
   ["a photo in a group", false, false, ["Open WhatsApp"]],
 ])(
   "offers what WhatsApp can do for %s",
-  (_case, opensChat, canBeFound, links) => {
-    const [message] = relevant.messages;
-    if (!message) throw new Error("There is no example");
-    const section = {
-      total: 1,
-      messages: [{ ...message, opensChat, canBeFound }],
-    };
-    const page = render({ sections: { ...inbox.sections, relevant: section } });
-    const shown = [...page.matchAll(/>([^<>]*WhatsApp)<\/button>/g)];
+  async (_case, opensChat, canBeFound, links) => {
+    const chat = await openChat(withRelevant({ opensChat, canBeFound }));
+    const shown = [...chat.matchAll(/>([^<>]*WhatsApp)<\/button>/g)];
     expect(shown.map(([, text]) => text)).toEqual(links);
   },
 );
@@ -127,19 +179,8 @@ test("says what to do when the model is not running", () => {
 });
 
 const markAll = async (onSetDone: () => Promise<void>) => {
-  show(
-    <MessagesPage
-      inbox={{ ...inbox, sections: { ...inbox.sections, relevant } }}
-      view="relevant"
-      onSort={() => undefined}
-      onOpen={() => undefined}
-      onFind={() => Promise.resolve()}
-      onSetDone={onSetDone}
-    />,
-  );
-  await userEvent.click(
-    screen.getByRole("button", { name: "Mark all as done" }),
-  );
+  show(page(withRelevant(), "relevant", onSetDone));
+  await userEvent.click(button("Mark all as done"));
 };
 
 test("undo puts back exactly what was marked", async () => {
@@ -164,6 +205,7 @@ const three: InboxSection = {
   messages: [1, 2, 3].map((id) => ({
     ...message,
     id,
+    chatId: String(id),
     chat: `Chat ${String(id)}`,
   })),
 };
@@ -171,16 +213,7 @@ const showList = (
   view: MessageView,
   onSetDone: () => Promise<void>,
   personal = three,
-) => (
-  <MessagesPage
-    inbox={{ ...inbox, personal, done: three }}
-    view={view}
-    onSort={() => undefined}
-    onOpen={() => undefined}
-    onFind={() => Promise.resolve()}
-    onSetDone={onSetDone}
-  />
-);
+) => page({ personal, done: three }, view, onSetDone);
 const tick = (id: number) =>
   userEvent.click(
     screen.getByRole("checkbox", { name: new RegExp(`Chat ${String(id)}`) }),
@@ -200,7 +233,7 @@ test.each([
     await tick(2);
     await tick(3);
     await tick(2);
-    expect(screen.getByText("2 selected")).toBeDefined();
+    expect(screen.getByText("2 messages selected")).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: action }));
     expect(onSetDone).toHaveBeenCalledExactlyOnceWith([1, 3], isDone);
 
@@ -229,7 +262,29 @@ test("never marks a selected message that has left the screen", async () => {
   await tick(2);
   const left = { total: 2, messages: three.messages.slice(1) };
   rerender(showList("personal", onSetDone, left));
-  expect(screen.getByText("1 selected")).toBeDefined();
+  expect(screen.getByText("1 message selected")).toBeDefined();
   await userEvent.click(screen.getByRole("button", { name: "Mark as done" }));
   expect(onSetDone).toHaveBeenCalledExactlyOnceWith([2], true);
+});
+
+test("selecting a chat selects all its messages, and opening it lets go of the others", async () => {
+  const onSetDone = vi.fn(() => Promise.resolve());
+  const personal = { total: 3, messages: graceAndPeter };
+  show(page({ personal }, "personal", onSetDone));
+  const box = (name: string) =>
+    screen.getByRole<HTMLInputElement>("checkbox", { name: `Select: ${name}` });
+  await userEvent.click(box("Grace, 2 messages"));
+  await userEvent.click(box("Peter, 1 message"));
+  expect(screen.getByText("3 messages selected")).toBeDefined();
+
+  await userEvent.click(button("Open: Grace, 2 messages"));
+  const [first] = screen.getAllByRole("checkbox");
+  if (!first) throw new Error("There is no checkbox");
+  await userEvent.click(first);
+  expect(screen.getByText("1 message selected")).toBeDefined();
+  await userEvent.click(button("‹ Personal"));
+  expect(box("Grace, 2 messages").indeterminate).toBe(true);
+  expect(ticked()).toHaveLength(0);
+  await userEvent.click(button("Mark as done"));
+  expect(onSetDone).toHaveBeenCalledExactlyOnceWith([3], true);
 });

@@ -15,7 +15,9 @@ export const inbox: Inbox = {
 
 export const message: InboxMessage = {
   id: 1,
+  chatId: "family@example",
   chat: "Family Group",
+  isGroup: true,
   sender: "Aunt Rose",
   sentAt: 1,
   text: "Family meeting on Sunday at 2 PM.",

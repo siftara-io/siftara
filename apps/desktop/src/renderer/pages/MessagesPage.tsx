@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { Inbox } from "@shared/window-api.ts";
 import { BottomBar } from "@/features/inbox/bottom-bar/BottomBar.tsx";
+import { BackButton } from "@/features/inbox/conversations/BackButton.tsx";
+import { ConversationList } from "@/features/inbox/conversations/ConversationList.tsx";
+import { toConversations } from "@/features/inbox/conversations/conversations.ts";
 import {
   DoneNotice,
   type DoneChange,
@@ -26,6 +29,7 @@ interface Props {
   onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
 }
 
+/** One list, by chat, or the messages of the chat that was opened in it. */
 export function MessagesPage({
   inbox,
   view,
@@ -35,9 +39,15 @@ export function MessagesPage({
   onSetDone,
 }: Props) {
   const [lastChange, setLastChange] = useState<DoneChange>();
+  const [openChatId, setOpenChatId] = useState<string>();
   const { title, about, empty } = viewText[view];
   const section = sectionOf(inbox, view);
-  const selection = useSelection(section.messages);
+  const conversations = toConversations(section.messages);
+  const openChat = conversations.find(({ chatId }) => chatId === openChatId);
+  // Back to the list once nothing is left, and not into the chat again when it gets a new message.
+  if (openChatId !== undefined && !openChat) setOpenChatId(undefined);
+  const { messages } = openChat ?? section;
+  const selection = useSelection(messages);
   const isDoneView = view === "done";
   const setDone = (ids: readonly number[], isDone: boolean) => {
     const change = { ids, isDone, marksRead: alsoMarksRead(inbox, view) };
@@ -50,41 +60,69 @@ export function MessagesPage({
       },
     );
   };
+  const hasMore = section.total > section.messages.length;
+  const actions = {
+    selectedIds: selection.ids,
+    onToggle: selection.toggle,
+    isDone: isDoneView,
+    onSetDone: setDone,
+  };
   return (
     <>
       <header>
-        <h2>{title}</h2>
-        <p>{about}</p>
-        {!isDoneView && section.messages.length > 0 && (
+        {openChat && (
+          <BackButton
+            key={openChat.chatId}
+            to={title}
+            onBack={() => {
+              setOpenChatId(undefined);
+            }}
+          />
+        )}
+        <h2>{openChat?.name ?? title}</h2>
+        {!openChat && <p>{about}</p>}
+        {!isDoneView && messages.length > 0 && (
           <button
             type="button"
             className="secondary"
             onClick={() => {
               // Only what is on the screen, so nothing disappears unseen.
               setDone(
-                section.messages.map(({ id }) => id),
+                messages.map(({ id }) => id),
                 true,
               );
             }}
           >
-            {section.total > section.messages.length
-              ? `Mark these ${String(section.messages.length)} as done`
+            {hasMore
+              ? `Mark these ${String(messages.length)} as done`
               : "Mark all as done"}
           </button>
         )}
       </header>
-      {isAboutGroups(view) && <SiftBar inbox={inbox} onSort={onSort} />}
-      <MessageList
-        key={view}
-        section={section}
-        isDone={isDoneView}
-        empty={empty}
-        onOpen={onOpen}
-        onFind={onFind}
-        onSetDone={setDone}
-        selectedIds={selection.ids}
-        onToggle={selection.toggle}
-      />
+      {isAboutGroups(view) && !openChat && (
+        <SiftBar inbox={inbox} onSort={onSort} />
+      )}
+      {messages.length === 0 && <p className="empty">{empty}</p>}
+      {openChat ? (
+        <MessageList
+          messages={messages}
+          onOpen={onOpen}
+          onFind={onFind}
+          {...actions}
+        />
+      ) : (
+        <ConversationList
+          conversations={conversations}
+          onOpenChat={setOpenChatId}
+          {...actions}
+        />
+      )}
+      {hasMore && (
+        <p className="quiet">
+          Only the newest {section.messages.length} of {section.total} messages
+          are shown.
+        </p>
+      )}
       <BottomBar>
         <SelectionBar
           selection={selection}

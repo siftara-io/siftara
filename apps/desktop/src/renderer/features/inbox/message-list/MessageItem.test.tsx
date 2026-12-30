@@ -24,7 +24,7 @@ const click = (name: string | RegExp) =>
 
 test("marks only its own message as done", async () => {
   const onSetDone = show({ id: 7 });
-  await click(/^Done: Family Group/);
+  await click(/^Done: Aunt Rose/);
   expect(onSetDone).toHaveBeenCalledExactlyOnceWith([7], true);
 });
 

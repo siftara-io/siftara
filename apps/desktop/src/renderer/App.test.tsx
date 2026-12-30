@@ -57,6 +57,16 @@ test("follows changes to the connection and the inbox", async () => {
   expect(await screen.findByText("Grace")).toBeDefined();
 });
 
+test("choosing the same list again closes the open chat", async () => {
+  const personal = { total: 1, messages: [{ ...message, chat: "Grace" }] };
+  siftara.answers.inbox = { ...inbox, personal };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: /^Open: / }));
+  await heading("Grace");
+  await userEvent.click(screen.getByRole("button", { name: /^Personal/ }));
+  await heading("Personal");
+});
+
 test("passes every action on to the engine", async () => {
   const relevant = {
     total: 1,
@@ -72,6 +82,7 @@ test("passes every action on to the engine", async () => {
   );
   for (const name of [
     "Sort now",
+    /^Open: /,
     "Open chat in WhatsApp",
     "Find in WhatsApp",
     /^Done: /,

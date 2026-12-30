@@ -1,0 +1,43 @@
+/* People are round and groups are square. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font: 700 0.95rem/1 var(--display);
+  color: light-dark(oklch(0.42 0.09 var(--hue)), oklch(0.88 0.08 var(--hue)));
+  background: light-dark(
+    oklch(0.93 0.045 var(--hue)),
+    oklch(0.38 0.06 var(--hue))
+  );
+}
+
+.avatar.group {
+  border-radius: 0.75rem;
+}
+
+.tone-0 {
+  --hue: 30;
+}
+
+.tone-1 {
+  --hue: 85;
+}
+
+.tone-2 {
+  --hue: 150;
+}
+
+.tone-3 {
+  --hue: 205;
+}
+
+.tone-4 {
+  --hue: 265;
+}
+
+.tone-5 {
+  --hue: 340;
+}
