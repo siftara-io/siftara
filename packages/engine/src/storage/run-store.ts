@@ -34,12 +34,17 @@ export interface SortedMessage extends SavedMessage {
   classification: Classification;
 }
 
+const MESSAGES = "messages JOIN chats USING (source, chat_id)";
+/** What `toSaved` needs. */
+const SAVED = "messages.*, name, type, phone";
+const NEWEST_FIRST = "ORDER BY sent_at DESC, messages.id DESC";
+
 /** Private chats are always shown, so only groups are sorted. */
-const PERSONAL = `messages JOIN chats USING (source, chat_id)
+const PERSONAL = `${MESSAGES}
   WHERE type = 'private' AND from_me = 0 AND done_at IS NULL`;
 
 /** The user's own messages are never sorted, only used to understand the others. */
-const UNSORTED = `messages JOIN chats USING (source, chat_id)
+const UNSORTED = `${MESSAGES}
   WHERE type = 'group' AND from_me = 0 AND done_at IS NULL AND NOT EXISTS (
     SELECT 1 FROM classifications WHERE message_id = messages.id
   )`;
@@ -49,6 +54,8 @@ const LABELLED = `classifications
   JOIN messages ON messages.id = message_id
   JOIN chats USING (source, chat_id)
   WHERE type = 'group' AND label = ? AND done_at IS NULL`;
+
+const DONE = `${MESSAGES} WHERE done_at IS NOT NULL`;
 
 /** Runs, and the labels they gave. */
 export class RunStore {
@@ -90,16 +97,14 @@ export class RunStore {
   }
 
   countUnsorted(): number {
-    const row = this.#db.prepare(`SELECT count(*) AS n FROM ${UNSORTED}`).get();
-    return Number(row?.["n"]);
+    return this.#count(UNSORTED);
   }
 
   /** The newest one, so that what matters now is sorted first. */
   nextUnsorted(): UnsortedMessage | undefined {
     const row = this.#db
       .prepare(
-        `SELECT messages.*, name, type, phone, preference
-         FROM ${UNSORTED} ORDER BY sent_at DESC, id DESC LIMIT 1`,
+        `SELECT ${SAVED}, preference FROM ${UNSORTED} ${NEWEST_FIRST} LIMIT 1`,
       )
       .get();
     if (!row) return undefined;
@@ -110,11 +115,7 @@ export class RunStore {
 
   saved(messageId: number): SavedMessage | undefined {
     const row = this.#db
-      .prepare(
-        `SELECT messages.*, name, type, phone
-         FROM messages JOIN chats USING (source, chat_id)
-         WHERE messages.id = ?`,
-      )
+      .prepare(`SELECT ${SAVED} FROM ${MESSAGES} WHERE messages.id = ?`)
       .get(messageId);
     return row && toSaved(row);
   }
@@ -158,18 +159,15 @@ export class RunStore {
   }
 
   countLabelled(label: Label): number {
-    const row = this.#db
-      .prepare(`SELECT count(*) AS n FROM ${LABELLED}`)
-      .get(label);
-    return Number(row?.["n"]);
+    return this.#count(LABELLED, label);
   }
 
   /** Newest first. */
   labelled(label: Label, limit: number): SortedMessage[] {
     return this.#db
       .prepare(
-        `SELECT messages.*, name, type, phone, label, category, reason, confidence, decided_by
-         FROM ${LABELLED} ORDER BY sent_at DESC, messages.id DESC LIMIT ?`,
+        `SELECT ${SAVED}, label, category, reason, confidence, decided_by
+         FROM ${LABELLED} ${NEWEST_FIRST} LIMIT ?`,
       )
       .all(label, limit)
       .map((row) => ({
@@ -190,19 +188,14 @@ export class RunStore {
   }
 
   countDone(): number {
-    const row = this.#db
-      .prepare("SELECT count(*) AS n FROM messages WHERE done_at IS NOT NULL")
-      .get();
-    return Number(row?.["n"]);
+    return this.#count(DONE);
   }
 
   /** The last one marked comes first. */
   done(limit: number): SavedMessage[] {
     return this.#db
       .prepare(
-        `SELECT messages.*, name, type, phone
-         FROM messages JOIN chats USING (source, chat_id)
-         WHERE done_at IS NOT NULL
+        `SELECT ${SAVED} FROM ${DONE}
          ORDER BY done_at DESC, sent_at DESC, messages.id DESC LIMIT ?`,
       )
       .all(limit)
@@ -210,19 +203,22 @@ export class RunStore {
   }
 
   countPersonal(): number {
-    const row = this.#db.prepare(`SELECT count(*) AS n FROM ${PERSONAL}`).get();
-    return Number(row?.["n"]);
+    return this.#count(PERSONAL);
   }
 
   /** Newest first. */
   personal(limit: number): SavedMessage[] {
     return this.#db
-      .prepare(
-        `SELECT messages.*, name, type, phone
-         FROM ${PERSONAL} ORDER BY sent_at DESC, messages.id DESC LIMIT ?`,
-      )
+      .prepare(`SELECT ${SAVED} FROM ${PERSONAL} ${NEWEST_FIRST} LIMIT ?`)
       .all(limit)
       .map(toSaved);
+  }
+
+  #count(from: string, ...values: string[]): number {
+    const row = this.#db
+      .prepare(`SELECT count(*) AS n FROM ${from}`)
+      .get(...values);
+    return Number(row?.["n"]);
   }
 }
 

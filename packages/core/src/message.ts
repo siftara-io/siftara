@@ -54,13 +54,3 @@ export const messageSchema = z.strictObject({
   isRead: z.boolean(),
 });
 export type Message = z.infer<typeof messageSchema>;
-
-/** A single string for a message's identity, safe to use as a map key. */
-export function messageKey({
-  source,
-  chatId,
-  senderId,
-  messageId,
-}: MessageRef): string {
-  return JSON.stringify([source, chatId, senderId, messageId]);
-}
