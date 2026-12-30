@@ -1,0 +1,6 @@
+:root {
+  --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}

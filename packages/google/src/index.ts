@@ -2,5 +2,5 @@ export {
   GoogleAccount,
   hasGoogleAccount,
   type Access,
-} from "./google-account.ts";
-export { SignedOutError } from "./tokens.ts";
+} from "./account/google-account.ts";
+export { SignedOutError } from "./sign-in/tokens.ts";

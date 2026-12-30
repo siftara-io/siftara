@@ -1,0 +1,40 @@
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.scan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  border-radius: 1.1rem;
+  background: var(--raised);
+}
+
+.scan > div {
+  flex: 1 1 16rem;
+}
+
+.scan h2 {
+  font-size: 1.5rem;
+}
+
+.scan ol {
+  margin-block: 0.8rem;
+  padding-left: 1.25rem;
+}
+
+/* Always dark on light, because phones struggle to scan inverted codes. */
+.qr-code {
+  display: block;
+  width: min(100%, 16rem);
+  border-radius: 0.8rem;
+  background: #fff;
+  fill: #000;
+}

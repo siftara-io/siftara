@@ -1,0 +1,42 @@
+/* Panning for gold: relevant messages are the gold, doubtful ones the water, the rest the silt. */
+:root {
+  color-scheme: light dark;
+  --river: light-dark(#eef4f6, #0c1d22);
+  --panel: light-dark(#ffffff, #132a31);
+  --raised: light-dark(#f3f7f8, #1b363e);
+  --line: light-dark(#dfe8ea, #24424b);
+  --ink: light-dark(#10292f, #e8f1f2);
+  --quiet: light-dark(#4f686e, #9db4b9);
+  --gold: light-dark(#eaa400, #ffc23d);
+  --water: light-dark(#2f8fa8, #5cc0d8);
+  --silt: light-dark(#a3b4b8, #56717a);
+  --coral: light-dark(#e2604b, #ff8a75);
+  --glow-water: light-dark(#a9dbe6, #14505f);
+  --glow-gold: light-dark(#ffe1a0, #4a3c14);
+  --shadow: light-dark(#17424d2e, #0008);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The same colour stands for a kind of message everywhere. */
+.personal {
+  background: var(--coral);
+}
+
+.relevant {
+  background: var(--gold);
+}
+
+.uncertain {
+  background: var(--water);
+}
+
+.low-priority {
+  background: var(--silt);
+}

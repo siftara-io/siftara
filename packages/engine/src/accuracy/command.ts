@@ -1,12 +1,12 @@
 import { parseArgs } from "node:util";
 import type { Chat, Message } from "@siftara/core";
-import { classify } from "../classify/classifier.ts";
-import { LocalModel } from "../classify/local-model.ts";
-import { PROMPT_VERSION } from "../classify/prompt.ts";
-import type { Conversation, Example } from "./example.ts";
-import { conversations, exampleUser } from "./examples.ts";
-import { evaluate, formatReport, type LabelExample } from "./report.ts";
-import { score } from "./score.ts";
+import { classify } from "../classify/classifier/classifier.ts";
+import { LocalModel } from "../classify/local-model/local-model.ts";
+import { PROMPT_VERSION } from "../classify/prompt/prompt.ts";
+import type { Conversation, Example } from "./examples/example.ts";
+import { conversations, exampleUser } from "./examples/examples.ts";
+import { evaluate, formatReport, type LabelExample } from "./report/report.ts";
+import { score } from "./score/score.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,

@@ -1,0 +1,49 @@
+.sift {
+  margin-bottom: 1.5rem;
+}
+
+.sift-bar {
+  display: flex;
+  gap: 3px;
+  height: 1.1rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raised);
+}
+
+.sift-bar span {
+  flex-basis: 0;
+  transition: flex-grow 0.6s ease;
+}
+
+.unsorted {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--line) 0 4px,
+    var(--raised) 4px 8px
+  );
+}
+
+.sorting .unsorted {
+  background-size: 200% 100%;
+  animation: flow 1.2s linear infinite;
+}
+
+/* One stripe is 8px wide at 45 degrees, so 11.314px repeats it exactly. */
+@keyframes flow {
+  to {
+    background-position-x: -11.314px;
+  }
+}
+
+.sift-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.sift .notice {
+  margin-top: 1rem;
+}

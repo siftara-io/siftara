@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { View } from "@/features/inbox/views.ts";
 import type { ConnectionState, Inbox } from "@shared/window-api.ts";
 import { Sidebar } from "./Sidebar.tsx";
+import "./layout.css";
 
 interface Props {
   inbox: Inbox;

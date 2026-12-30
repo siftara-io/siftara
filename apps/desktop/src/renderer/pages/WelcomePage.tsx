@@ -1,4 +1,5 @@
 import { Brand } from "@/components/Brand.tsx";
+import "./welcome-page.css";
 
 export function WelcomePage({ onConnect }: { onConnect: () => void }) {
   return (
