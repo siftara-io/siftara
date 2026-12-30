@@ -2,9 +2,9 @@ import path from "node:path";
 import { Engine } from "@siftara/engine";
 import { app, BrowserWindow, dialog, type Tray } from "electron";
 import { channels } from "../shared/window-api.ts";
-import { atMostEvery } from "./at-most-every.ts";
+import { atMostEvery } from "./at-most-every/at-most-every.ts";
 import { keychain } from "./keychain.ts";
-import { answerRequests } from "./requests.ts";
+import { answerRequests } from "./requests/requests.ts";
 import { createTray } from "./tray/tray.ts";
 import { pageUrl, showInboxWindow } from "./window/window.ts";
 

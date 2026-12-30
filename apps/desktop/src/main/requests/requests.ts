@@ -1,6 +1,6 @@
 import { WHATSAPP_APP, type Engine } from "@siftara/engine";
 import { clipboard, ipcMain, shell } from "electron";
-import { channels } from "../shared/window-api.ts";
+import { channels } from "../../shared/window-api.ts";
 
 interface Sender {
   senderFrame: { url: string; parent: object | null } | null;
