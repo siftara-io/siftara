@@ -5,16 +5,16 @@ import { createWhatsAppSource, hasSavedSession } from "@siftara/whatsapp";
 import { z } from "zod";
 import { userProfileSchema } from "./classify/input.ts";
 import { LocalModel } from "./classify/local-model.ts";
-import { collect } from "./collect.ts";
-import { Connection, type ConnectionState } from "./connection.ts";
-import { MOST_SHOWN, readInbox, type Inbox } from "./inbox.ts";
-import { searchPhrase } from "./search-phrase.ts";
-import { Sorter } from "./sorter.ts";
+import { collect } from "./collect/collect.ts";
+import { Connection, type ConnectionState } from "./collect/connection.ts";
+import { MOST_SHOWN, readInbox, type Inbox } from "./inbox/inbox.ts";
+import { searchPhrase } from "./inbox/search-phrase.ts";
+import { Sorter } from "./classify/sorter.ts";
 import { openDatabase } from "./storage/database.ts";
 import { MessageStore } from "./storage/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
 import { RunStore, type SavedMessage } from "./storage/run-store.ts";
-import { whatsAppLink } from "./whatsapp-link.ts";
+import { whatsAppLink } from "./inbox/whatsapp-link.ts";
 
 /** The best one measured so far with `pnpm accuracy`. Issue #11 settles the choice. */
 const MODEL = "hf.co/Sunbird/Sunflower-Qwen3.5-9B-GGUF:Q4_K_M";

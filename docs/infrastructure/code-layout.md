@@ -8,7 +8,9 @@ siftara/
 │   └── desktop/     the Mac app
 │       └── src/
 │           ├── main/       opens the window and starts the engine
-│           └── renderer/   the inbox screen
+│           ├── preload/    the short list of requests the window can make
+│           ├── renderer/   the window, built with React
+│           └── shared/     types that both sides use
 ├── packages/
 │   ├── core/        shared message types
 │   ├── engine/      schedule, sorting and storage
@@ -18,6 +20,23 @@ siftara/
 │   └── whatsapp/    the WhatsApp gateway
 └── docs/            these pages
 ```
+
+## Inside the window
+
+`renderer/` is organised like our other React apps:
+
+| Folder        | Holds                                                           |
+| ------------- | --------------------------------------------------------------- |
+| `pages/`      | One component for each screen, made from features               |
+| `features/`   | Everything about one subject, such as `inbox/` or `connection/` |
+| `layouts/`    | What surrounds every page, such as the sidebar                  |
+| `components/` | Small pieces that belong to no single feature                   |
+| `lib/`        | Helpers without any React                                       |
+| `test/`       | Examples that several tests share                               |
+
+A test sits next to the file it covers. Import from another folder with `@/`, such as `@/lib/format-time.ts`, and types from `shared/` with `@shared/`.
+
+## How the parts depend on each other
 
 ```mermaid
 flowchart LR
