@@ -13,7 +13,7 @@ import { isIgnoredChat } from "../messages/convert.ts";
 import { isWantedHistory } from "../messages/history.ts";
 import { reportReceived } from "../messages/receive.ts";
 import { reconnectDelay } from "./reconnect-policy.ts";
-import { SessionStore } from "../session/session-store.ts";
+import { CONTACTS_PART, SessionStore } from "../session/session-store.ts";
 import { silentLogger } from "./silent-logger.ts";
 import { SOURCE_NAME } from "../source-name.ts";
 
@@ -33,6 +33,7 @@ export type Socket = Pick<
   | "ev"
   | "groupFetchAllParticipating"
   | "readMessages"
+  | "resyncAppState"
   | "status"
 >;
 export type SocketFactory = (config: UserFacingSocketConfig) => Socket;
@@ -107,9 +108,13 @@ export class WhatsAppGateway implements MessageSource {
     socket.ev.on("connection.update", (update) => {
       if (isSessionOver(update)) void this.#forgetSession(socket, events);
       else this.#report(update, credentials, events);
-      if (update.connection === "open") requestGroupNames(socket);
+      if (update.connection === "open") {
+        requestGroupNames(socket);
+        void this.#requestContacts(socket, store);
+      }
     });
-    reportReceived(socket.ev, credentials, events);
+    const findHiddenUser = (phone: string) => store.hiddenUserOf(phone);
+    reportReceived(socket.ev, credentials, findHiddenUser, events);
     // Failures arrive as connection updates too, so this one needs no handling.
     socket.connect().catch(() => undefined);
   }
@@ -126,6 +131,18 @@ export class WhatsAppGateway implements MessageSource {
     else if (connection === "open") events.onStatus("connected");
     else if (connection === "close")
       events.onStatus(credentials.me ? "disconnected" : "needs-linking");
+  }
+
+  /** WhatsApp sends the whole list only once, which sessions from before Siftara used it have missed. */
+  async #requestContacts(socket: Socket, store: SessionStore): Promise<void> {
+    try {
+      if (store.hasContacts) return;
+      store.restartContacts();
+      await socket.resyncAppState([CONTACTS_PART], true);
+      if (this.#socket === socket) store.noteContacts();
+    } catch {
+      // Names are not worth a broken connection. The next one asks again.
+    }
   }
 
   /** WhatsApp has ended this session for good, so its keys are useless. */

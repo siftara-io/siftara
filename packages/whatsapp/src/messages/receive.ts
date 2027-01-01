@@ -15,6 +15,11 @@ import {
   toMessage,
   toMessageRef,
 } from "./convert.ts";
+import {
+  reportAddresses,
+  reportContacts,
+  type FindHiddenUser,
+} from "../contacts/contacts.ts";
 import { reportHistory } from "./history.ts";
 import { SOURCE_NAME } from "../source-name.ts";
 
@@ -22,6 +27,7 @@ import { SOURCE_NAME } from "../source-name.ts";
 export function reportReceived(
   ev: WASocket["ev"],
   credentials: AuthenticationCreds,
+  findHiddenUser: FindHiddenUser,
   events: SourceEvents,
 ): void {
   // Read each time, because linking fills it in later.
@@ -29,7 +35,9 @@ export function reportReceived(
 
   const reportMessage = (received: WAMessage) => {
     const message = toMessage(received, me());
-    if (message) events.onMessage(message, toChat(message, received.key));
+    if (!message) return;
+    reportAddresses(received.key, events);
+    events.onMessage(message, toChat(message, received.key));
   };
   const reportDeleted = ({ remoteJid, id }: WAMessageKey) => {
     if (!remoteJid || !id || isIgnoredChat(remoteJid)) return;
@@ -50,6 +58,7 @@ export function reportReceived(
     events.onChat({ source, chatId: id, name: subject, type: "group" });
   };
 
+  reportContacts(ev, findHiddenUser, events);
   reportHistory(ev, me, events);
   ev.on("messages.upsert", ({ messages }) => {
     messages.forEach(reportMessage);

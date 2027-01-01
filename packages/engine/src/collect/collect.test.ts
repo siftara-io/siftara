@@ -5,6 +5,8 @@ import type { Chat, Message, SourceEvents } from "@siftara/core";
 import { expect, onTestFinished, test } from "vitest";
 import { collect } from "./collect.ts";
 import { openDatabase } from "../storage/database/database.ts";
+import { ContactStore } from "../storage/contact-store/contact-store.ts";
+import { RunStore } from "../storage/run-store.ts";
 import { MessageStore } from "../storage/message-store/message-store.ts";
 
 const chat: Chat = {
@@ -49,6 +51,7 @@ test("saves what a source reports", async () => {
   await collect(
     { start },
     store,
+    new ContactStore(db),
     (status) => void statuses.push(status),
     () => (changes += 1),
   );
@@ -65,4 +68,10 @@ test("saves what a source reports", async () => {
   events?.onDeleted(message.ref);
   expect(store.find(message.ref)?.content).toEqual({ kind: "deleted" });
   expect(changes).toBe(3);
+
+  const [id, otherId] = ["aunt@example", "256000000002@example"];
+  events?.onContacts([{ source: "whatsapp", ids: [otherId], name: "Auntie" }]);
+  events?.onSameContact("whatsapp", id, otherId);
+  expect(new RunStore(db).saved(1)?.message.senderName).toBe("Auntie");
+  expect(changes).toBe(4);
 });

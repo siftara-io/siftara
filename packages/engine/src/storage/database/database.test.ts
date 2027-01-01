@@ -21,6 +21,7 @@ test("creates a table for every kind of record", () => {
   expect(tables.all().map((row) => row["name"])).toEqual([
     "chats",
     "classifications",
+    "contacts",
     "corrections",
     "mark_read_settings",
     "messages",

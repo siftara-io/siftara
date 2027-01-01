@@ -87,4 +87,12 @@ export const migrations: readonly string[] = [
   `,
   "ALTER TABLE messages ADD COLUMN is_erased INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE messages ADD COLUMN pinned_at INTEGER",
+  `
+  CREATE TABLE contacts (
+    source TEXT NOT NULL,
+    contact_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY (source, contact_id)
+  ) STRICT;
+  `,
 ];

@@ -22,6 +22,9 @@ class FakeSocket {
   status = "connecting";
   destroyed = false;
   groupRequests = 0;
+  readonly contactRequests: string[][] = [];
+  /** Whether WhatsApp answers a request for the contacts. */
+  hasContacts = true;
 
   constructor(config: UserFacingSocketConfig) {
     this.config = config;
@@ -44,6 +47,16 @@ class FakeSocket {
   readMessages(keys: WAMessageKey[]): Promise<void> {
     this.readKeys.push(...keys);
     return Promise.resolve();
+  }
+
+  async resyncAppState(parts: string[]): Promise<void> {
+    this.contactRequests.push(parts);
+    const { keys } = this.config.auth;
+    const saved = await keys.get("app-state-sync-version", parts);
+    expect(saved).toEqual({});
+    if (!this.hasContacts) return;
+    const state = { version: 1, hash: Buffer.alloc(0), indexValueMap: {} };
+    await keys.set({ "app-state-sync-version": { [parts[0] ?? ""]: state } });
   }
 
   open(): void {
@@ -80,6 +93,8 @@ const events: SourceEvents = {
   onEdited: (...args) => void received.push(["edited", ...args]),
   onDeleted: (...args) => void received.push(["deleted", ...args]),
   onChat: (...args) => void received.push(["chat", ...args]),
+  onContacts: (...args) => void received.push(["contacts", ...args]),
+  onSameContact: (...args) => void received.push(["same", ...args]),
   onRead: () => undefined,
 };
 
@@ -281,4 +296,38 @@ test("asks Baileys to skip statuses and channels altogether", async () => {
   expect(ignores?.("status@broadcast")).toBe(true);
   expect(ignores?.("news@newsletter")).toBe(true);
   expect(ignores?.("family@g.us")).toBe(false);
+});
+
+test("asks for the contacts until they arrive once, also in an older session", async () => {
+  for (const [hasContacts, requests] of [
+    [false, 1],
+    [true, 1],
+    [true, 0],
+  ] as const) {
+    await gateway.start(events);
+    const socket = currentSocket();
+    socket.hasContacts = hasContacts;
+    socket.open();
+    await new Promise(setImmediate);
+    expect(socket.contactRequests).toEqual(
+      Array(requests).fill(["critical_unblock_low"]),
+    );
+  }
+});
+
+test("finds the contact behind a hidden address", async () => {
+  await gateway.start(events);
+  const { ev, config } = currentSocket();
+  await config.auth.keys.set({ "lid-mapping": { "256000000002": "77" } });
+  const id = "256000000002@s.whatsapp.net";
+  ev.emit("contacts.upsert", [{ id, name: "Aunt Rose" }]);
+  const key = { ...groupKey, participantAlt: id };
+  ev.emit("messages.upsert", { messages: [{ ...incoming, key }] });
+  expect(received.slice(0, 2)).toEqual([
+    [
+      "contacts",
+      [{ source: "whatsapp", ids: [id, "77@lid"], name: "Aunt Rose" }],
+    ],
+    ["same", "whatsapp", "aunt@lid", id],
+  ]);
 });

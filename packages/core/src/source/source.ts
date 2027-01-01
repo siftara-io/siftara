@@ -1,4 +1,5 @@
 import type { Chat } from "../chat/chat.ts";
+import type { Contact } from "../contact/contact.ts";
 import type {
   Message,
   MessageContent,
@@ -19,6 +20,10 @@ export interface SourceEvents {
   onDeleted(ref: DeletedMessageRef): void;
   /** Something about the chat itself became known or changed, such as its name. */
   onChat(chat: Chat): void;
+  /** Contacts that the user saved, renamed or removed. */
+  onContacts(contacts: readonly Contact[]): void;
+  /** One person turned out to have both of these addresses. */
+  onSameContact(source: SourceName, id: string, otherId: string): void;
   /** The message was read somewhere else, such as on the phone. */
   onRead(ref: MessageRef): void;
 }
