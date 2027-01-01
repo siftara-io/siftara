@@ -1,3 +1,12 @@
+/**
+ * # The connection to WhatsApp
+ *
+ * Shows the QR code, connects, says whether we are connected, and marks messages as read.
+ * Only this file talks to WhatsApp, and it has no way to send a message.
+ *
+ * `events` is a set of functions to call when something happens, like `onClick` or `onChange`.
+ */
+
 import type { MessageRef, MessageSource, SourceEvents } from "@siftara/core";
 import type { KeyProtector } from "@siftara/secrets";
 import {

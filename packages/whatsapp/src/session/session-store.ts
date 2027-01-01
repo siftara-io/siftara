@@ -1,3 +1,10 @@
+/**
+ * # Keeps you signed in
+ *
+ * Saves the secret keys that WhatsApp needs, so you scan the QR code only once. They are locked
+ * with a key from the Mac's Keychain. Your messages are saved elsewhere, in the engine.
+ */
+
 import { hasSecret, SecretStore, type KeyProtector } from "@siftara/secrets";
 import {
   BufferJSON,
