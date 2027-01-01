@@ -3,6 +3,7 @@
 | Action                                    | Allowed?                                            |
 | ----------------------------------------- | --------------------------------------------------- |
 | Read and store messages                   | Yes                                                 |
+| Read the names in your WhatsApp contacts  | Yes, and it never changes them                      |
 | Sort messages                             | Yes, with a model on your computer                  |
 | Mark messages as read                     | Only the ones you mark as done. You can turn it off |
 | Send, reply, forward, react or delete     | Never                                               |

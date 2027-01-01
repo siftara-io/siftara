@@ -13,6 +13,7 @@ import { Sorter } from "./classify/sorter/sorter.ts";
 import { ReadMarker } from "./mark-read/read-marker.ts";
 import { markReadSettingsSchema } from "./mark-read/settings.ts";
 import { openDatabase } from "./storage/database/database.ts";
+import { ContactStore } from "./storage/contact-store/contact-store.ts";
 import { MessageStore } from "./storage/message-store/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
 import { ReadRequestStore } from "./storage/read-request-store.ts";
@@ -40,6 +41,7 @@ export class Engine {
   readonly #folder: string;
   readonly #db: DatabaseSync;
   readonly #store: MessageStore;
+  readonly #contacts: ContactStore;
   readonly #source: MessageSource;
   readonly #connection: Connection;
   readonly #runs: RunStore;
@@ -58,6 +60,7 @@ export class Engine {
     this.#folder = folder;
     this.#db = openDatabase(folder);
     this.#store = new MessageStore(this.#db);
+    this.#contacts = new ContactStore(this.#db);
     this.#runs = new RunStore(this.#db);
     this.#profiles = new ProfileStore(this.#db);
     this.#onInboxChange = onInboxChange;
@@ -92,7 +95,13 @@ export class Engine {
 
   connect(): Promise<void> {
     return this.#connection.run((onStatus) =>
-      collect(this.#source, this.#store, onStatus, this.#onInboxChange),
+      collect(
+        this.#source,
+        this.#store,
+        this.#contacts,
+        onStatus,
+        this.#onInboxChange,
+      ),
     );
   }
 

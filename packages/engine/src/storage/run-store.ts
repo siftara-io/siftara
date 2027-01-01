@@ -9,6 +9,7 @@ import {
   type Message,
 } from "@siftara/core";
 import { inTransaction } from "@siftara/sqlite";
+import { savedName } from "./contact-store/contact-store.ts";
 import { toChat, toMessage, type Row } from "./rows.ts";
 
 export type RunError = "model-unavailable" | "failed";
@@ -36,8 +37,14 @@ export interface SortedMessage extends SavedMessage {
 }
 
 const MESSAGES = "messages JOIN chats USING (source, chat_id)";
-/** What `toSaved` needs. */
-const SAVED = "messages.*, name, type, phone";
+/** Comes after the saved row, whose own name for the sender it replaces. */
+const SENDER_NAME = `coalesce(
+  ${savedName("messages.source", "messages.sender_id")}, messages.sender_name
+) AS sender_name`;
+/** What `toSaved` needs. Names from the user's own contacts come first. */
+const SAVED = `messages.*, ${SENDER_NAME}, type, phone, coalesce(
+  ${savedName("messages.source", "messages.chat_id")}, chats.name
+) AS name`;
 const NEWEST_FIRST = "ORDER BY sent_at DESC, messages.id DESC";
 
 /** Private chats are always shown, so only groups are sorted. */
@@ -129,11 +136,11 @@ export class RunStore {
   messagesBefore(id: number, count: number): Message[] {
     return this.#db
       .prepare(
-        `SELECT earlier.* FROM messages AS earlier
+        `SELECT messages.*, ${SENDER_NAME} FROM messages
          JOIN messages AS this USING (source, chat_id)
-         WHERE this.id = ? AND earlier.is_erased = 0
-           AND (earlier.sent_at, earlier.id) < (this.sent_at, this.id)
-         ORDER BY earlier.sent_at DESC, earlier.id DESC LIMIT ?`,
+         WHERE this.id = ? AND messages.is_erased = 0
+           AND (messages.sent_at, messages.id) < (this.sent_at, this.id)
+         ORDER BY messages.sent_at DESC, messages.id DESC LIMIT ?`,
       )
       .all(id, count)
       .map(toMessage)

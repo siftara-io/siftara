@@ -13,6 +13,10 @@ Just after you link your account, WhatsApp also sends recent history. Siftara ke
 
 Edits update the saved copy. A deleted message loses its saved text and is shown as deleted. A message delivered twice is saved once, and one that cannot be decrypted is still listed, then filled in if its content arrives later.
 
+## Names
+
+People are shown under the name you saved in your contacts. Anyone you have not saved is shown under the name they chose in WhatsApp. WhatsApp sends your contacts to linked devices, and Siftara follows later changes. It can only read them: to rename someone, change the contact on your phone.
+
 ## How messages stay unread
 
 Receiving a message and reading it are separate signals in WhatsApp. Siftara sends the first and not the second:

@@ -13,6 +13,9 @@ type KeyType = keyof SignalDataTypeMap;
 
 const FILE_NAME = "session.sqlite";
 const CREDENTIALS = ["credentials", "own"] as const;
+const CONTACTS_FETCHED = ["contacts", "fetched"] as const;
+/** The part of the account that WhatsApp keeps in step between devices and that holds the contacts. */
+export const CONTACTS_PART = "critical_unblock_low";
 
 /** Keeps the WhatsApp session in the form Baileys expects. */
 export class SessionStore {
@@ -44,6 +47,28 @@ export class SessionStore {
 
   saveCredentials(credentials: AuthenticationCreds): void {
     this.#write(...CREDENTIALS, credentials);
+  }
+
+  /** Whether the whole list of contacts was received in this session. */
+  get hasContacts(): boolean {
+    return this.#read(...CONTACTS_FETCHED) === true;
+  }
+
+  /** Makes Baileys ask for the whole list next time, and not only for what changed. */
+  restartContacts(): void {
+    this.#secrets.delete("app-state-sync-version", CONTACTS_PART);
+  }
+
+  /** Call it after asking. If nothing arrived, the next connection has to ask again. */
+  noteContacts(): void {
+    if (this.#read("app-state-sync-version", CONTACTS_PART) !== undefined)
+      this.#write(...CONTACTS_FETCHED, true);
+  }
+
+  /** WhatsApp hides phone numbers behind other addresses. Baileys saves the ones it learns. */
+  hiddenUserOf(phone: string): string | undefined {
+    const user = this.#read("lid-mapping", phone);
+    return typeof user === "string" ? user : undefined;
   }
 
   forgetSession(): void {

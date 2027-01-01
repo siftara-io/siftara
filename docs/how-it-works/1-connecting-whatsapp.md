@@ -15,11 +15,12 @@ sequenceDiagram
 
 ## The gateway
 
-One small part of the code, the **gateway**, owns this connection. The rest of Siftara can ask it for only four things:
+One small part of the code, the **gateway**, owns this connection. The rest of Siftara can ask it for only five things:
 
 - Is WhatsApp connected?
 - What messages have arrived?
 - What has been read on the phone?
+- What names did you save for your contacts?
 - Mark these specific messages as read.
 
 It has no "send" option, so nothing else in Siftara can send a message, even by mistake.
