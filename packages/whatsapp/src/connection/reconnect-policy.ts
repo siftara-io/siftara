@@ -1,3 +1,9 @@
+/**
+ * # How long to wait before connecting again
+ *
+ * The wait doubles after each failed try, up to about five minutes.
+ */
+
 import { defaultReconnectPolicy, type ReconnectContext } from "baileys";
 
 const FIRST_DELAY_MS = 1_000;

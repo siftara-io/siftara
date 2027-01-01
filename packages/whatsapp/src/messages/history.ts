@@ -1,3 +1,10 @@
+/**
+ * # Older messages
+ *
+ * WhatsApp sends these once, just after you scan the QR code. We keep the last few days and drop
+ * the rest.
+ */
+
 import { HISTORY_DAYS, type SourceEvents } from "@siftara/core";
 import {
   isPnUser,

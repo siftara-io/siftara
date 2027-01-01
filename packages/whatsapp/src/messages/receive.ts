@@ -1,3 +1,9 @@
+/**
+ * # What to do when something arrives
+ *
+ * Handles new, edited and deleted messages, and group names.
+ */
+
 import type { SourceEvents } from "@siftara/core";
 import {
   WAMessageStubType,

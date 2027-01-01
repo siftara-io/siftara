@@ -1,3 +1,10 @@
+/**
+ * # Turns a WhatsApp message into a Siftara message
+ *
+ * WhatsApp has many kinds of messages. This turns them into the few kinds that Siftara uses, and
+ * skips things that are not really messages, such as reactions.
+ */
+
 import type { Chat, Message, MessageContent, MessageRef } from "@siftara/core";
 import {
   areJidsSameUser,

@@ -1,3 +1,10 @@
+/**
+ * # The names you saved in your contacts
+ *
+ * One person can have two addresses: their phone number, and one that hides it. We save the name
+ * under both, so it is found whichever one a message uses.
+ */
+
 import type { Contact, SourceEvents } from "@siftara/core";
 import {
   isJidGroup,

@@ -1,3 +1,9 @@
+/**
+ * # Keeps Baileys from writing logs
+ *
+ * Its logs can contain names and phone numbers, so we throw them away.
+ */
+
 import type { UserFacingSocketConfig } from "baileys";
 
 type Logger = NonNullable<UserFacingSocketConfig["logger"]>;
