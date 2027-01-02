@@ -30,6 +30,12 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
   answer(channels.setFollowed, (chatId, isFollowed) => {
     engine.setFollowed(chatId, isFollowed);
   });
+  answer(channels.blockSender, (messageId) => {
+    engine.blockSender(messageId);
+  });
+  answer(channels.unblock, (personId) => {
+    engine.unblock(personId);
+  });
   answer(channels.eraseDone, () => {
     engine.eraseDone();
   });

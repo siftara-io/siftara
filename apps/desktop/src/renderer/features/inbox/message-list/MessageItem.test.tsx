@@ -15,6 +15,7 @@ const show = (change = {}, onFind = () => Promise.resolve()) => {
       onToggle={() => undefined}
       onDone={onDone}
       onPin={onPin}
+      onBlock={() => Promise.resolve()}
       onOpen={() => undefined}
       onFind={onFind}
     />,
@@ -37,6 +38,11 @@ test.each([
   const { onPin } = show({ id: 7, isPinned });
   await click(new RegExp(`^${action}: Aunt Rose`));
   expect(onPin).toHaveBeenCalledExactlyOnceWith(7, !isPinned);
+});
+
+test("offers to block a sender only when it is known who that is", () => {
+  show({ canBlockSender: false });
+  expect(screen.queryByRole("button", { name: /^Block/ })).toBeNull();
 });
 
 test("a long message opens and folds again", async () => {

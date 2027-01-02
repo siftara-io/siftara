@@ -13,6 +13,7 @@ const inbox: Inbox = {
   personal: section(41),
   followed: section(47),
   groups: [],
+  blocked: [],
   pinned: section(46),
   done: section(45),
   sections: {

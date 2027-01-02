@@ -1,6 +1,7 @@
 import type { InboxMessage } from "@shared/window-api.ts";
 import { formatTime } from "@/lib/format-time.ts";
 import { Avatar } from "../avatar/Avatar.tsx";
+import { BlockPerson } from "../block-person/BlockPerson.tsx";
 import { MessageText } from "./MessageText.tsx";
 import { WhatsAppLinks } from "./WhatsAppLinks.tsx";
 
@@ -9,10 +10,11 @@ export interface MessageActions {
   showsChat?: boolean;
   onOpen: (messageId: number) => void;
   onFind: (messageId: number) => Promise<void>;
-  /** Whether these can be selected and marked as done. */
+  /** Whether these can be selected and marked as done, and their senders blocked. */
   canBeDone: boolean;
   onDone: (messageIds: readonly number[]) => void;
   onPin: (messageId: number, isPinned: boolean) => void;
+  onBlock: (messageId: number) => Promise<void>;
   onToggle: (messageIds: readonly number[]) => void;
 }
 
@@ -27,6 +29,7 @@ export function MessageItem({
   canBeDone,
   onDone,
   onPin,
+  onBlock,
   showsChat = false,
   onToggle,
   onOpen,
@@ -83,6 +86,9 @@ export function MessageItem({
             </p>
           )}
           <WhatsAppLinks message={message} onOpen={onOpen} onFind={onFind} />
+          {canBeDone && message.canBlockSender && (
+            <BlockPerson name={from} onBlock={() => onBlock(message.id)} />
+          )}
         </div>
       </div>
     </li>

@@ -95,4 +95,13 @@ export const migrations: readonly string[] = [
     PRIMARY KEY (source, contact_id)
   ) STRICT;
   `,
+  `
+  CREATE TABLE blocked_people (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    UNIQUE (source, sender_id)
+  ) STRICT;
+  `,
 ];

@@ -7,12 +7,18 @@ import { userProfileSchema } from "./classify/input.ts";
 import { LocalModel } from "./classify/local-model/local-model.ts";
 import { collect } from "./collect/collect.ts";
 import { Connection, type ConnectionState } from "./collect/connection.ts";
-import { MOST_SHOWN, readInbox, type Inbox } from "./inbox/inbox.ts";
+import {
+  knowsSender,
+  MOST_SHOWN,
+  readInbox,
+  type Inbox,
+} from "./inbox/inbox.ts";
 import { searchPhrase } from "./inbox/search-phrase.ts";
 import { Sorter } from "./classify/sorter/sorter.ts";
 import { ReadMarker } from "./mark-read/read-marker.ts";
 import { markReadSettingsSchema } from "./mark-read/settings.ts";
 import { openDatabase } from "./storage/database/database.ts";
+import { BlockStore } from "./storage/block-store/block-store.ts";
 import { ContactStore } from "./storage/contact-store/contact-store.ts";
 import { GroupStore } from "./storage/group-store/group-store.ts";
 import { MessageStore } from "./storage/message-store/message-store.ts";
@@ -24,6 +30,7 @@ import { whatsAppLink } from "./inbox/whatsapp-link.ts";
 /** The best one measured so far with `pnpm accuracy`. Issue #11 settles the choice. */
 const MODEL = "hf.co/Sunbird/Sunflower-Qwen3.5-9B-GGUF:Q4_K_M";
 
+const personId = z.int().positive();
 const messageId = z.int().positive();
 /** Never more than one list can show, so nothing is marked unseen. */
 const shownIds = z.array(messageId).min(1).max(MOST_SHOWN);
@@ -48,6 +55,7 @@ export class Engine {
   readonly #runs: RunStore;
   readonly #profiles: ProfileStore;
   readonly #groups: GroupStore;
+  readonly #blocks: BlockStore;
   readonly #sorter: Sorter;
   readonly #readRequests: ReadRequestStore;
   readonly #readMarker: ReadMarker;
@@ -66,6 +74,7 @@ export class Engine {
     this.#runs = new RunStore(this.#db);
     this.#profiles = new ProfileStore(this.#db);
     this.#groups = new GroupStore(this.#db);
+    this.#blocks = new BlockStore(this.#db);
     this.#onInboxChange = onInboxChange;
     this.#sorter = new Sorter(this.#runs, new LocalModel(MODEL), onInboxChange);
     this.#connection = new Connection((state) => {
@@ -113,6 +122,7 @@ export class Engine {
       this.#runs,
       this.#profiles,
       this.#groups,
+      this.#blocks,
       this.#readRequests.settings,
       this.#sorter.isSorting,
     );
@@ -153,6 +163,24 @@ export class Engine {
       identifierSchema.parse(chatId),
       z.boolean().parse(isFollowed),
     );
+    this.#onInboxChange();
+  }
+
+  /** Hides everything from the sender of this message. WhatsApp is not told. */
+  blockSender(id: unknown): void {
+    const saved = this.#saved(id);
+    if (!knowsSender(saved)) throw new Error("The sender is not known");
+    const { message, chat } = saved;
+    const name =
+      message.senderName ??
+      (chat.type === "private" ? chat.name : null) ??
+      "Unknown sender";
+    this.#blocks.block(message.ref, name);
+    this.#onInboxChange();
+  }
+
+  unblock(id: unknown): void {
+    this.#blocks.unblock(personId.parse(id));
     this.#onInboxChange();
   }
 

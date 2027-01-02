@@ -19,6 +19,7 @@ test("creates a table for every kind of record", () => {
     "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name",
   );
   expect(tables.all().map((row) => row["name"])).toEqual([
+    "blocked_people",
     "chats",
     "classifications",
     "contacts",

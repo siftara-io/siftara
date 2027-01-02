@@ -3,6 +3,10 @@ import type { UserProfile } from "../classify/input.ts";
 import type { MarkReadSettings } from "../mark-read/settings.ts";
 import { readableText } from "./readable-text.ts";
 import type { ProfileStore } from "../storage/profile-store.ts";
+import type {
+  BlockedPerson,
+  BlockStore,
+} from "../storage/block-store/block-store.ts";
 import type { Group, GroupStore } from "../storage/group-store/group-store.ts";
 import type {
   FinishedRun,
@@ -34,6 +38,8 @@ export interface InboxMessage {
   /** Whether it has words that WhatsApp's search can find. */
   canBeFound: boolean;
   isPinned: boolean;
+  /** False when WhatsApp did not say who sent it. */
+  canBlockSender: boolean;
 }
 
 /** A group the user can choose to follow. */
@@ -59,6 +65,8 @@ export interface Inbox {
   followed: InboxSection;
   /** By name. */
   groups: readonly GroupChoice[];
+  /** Their messages are only in the pinned and done lists. */
+  blocked: readonly BlockedPerson[];
   /** Other group messages, by the label they were given. */
   sections: Record<Label, InboxSection>;
   /** What the user wants to keep at hand, done or not. */
@@ -71,6 +79,7 @@ export function readInbox(
   runs: RunStore,
   profiles: ProfileStore,
   groups: GroupStore,
+  blocks: BlockStore,
   markRead: MarkReadSettings,
   isSorting: boolean,
 ): Inbox {
@@ -97,6 +106,7 @@ export function readInbox(
     groups: groups
       .all()
       .map((group) => ({ ...group, name: group.name ?? UNNAMED_GROUP })),
+    blocked: blocks.all(),
     pinned: {
       total: runs.countPinned(),
       messages: runs.pinned(MOST_SHOWN).map(withoutReason),
@@ -111,6 +121,14 @@ export function readInbox(
       "low-priority": section("low-priority"),
     },
   };
+}
+
+/** In a group, a message can come without its sender. It then seems to be from the group itself. */
+export function knowsSender({
+  message,
+  chat,
+}: Pick<SavedMessage, "message" | "chat">): boolean {
+  return chat.type === "private" || message.ref.senderId !== chat.chatId;
 }
 
 const withoutReason = (message: SavedMessage) => toInboxMessage(message, null);
@@ -132,5 +150,6 @@ function toInboxMessage(
     opensChat: opensChat(chat),
     canBeFound: searchPhrase(message.content) !== null,
     isPinned,
+    canBlockSender: knowsSender({ message, chat }),
   };
 }

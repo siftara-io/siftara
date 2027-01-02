@@ -22,6 +22,7 @@ test("starts with an offer to link WhatsApp, in a locked-down window", async ({
     ]),
   ).toEqual([
     [
+      "blockSender",
       "connect",
       "eraseDone",
       "findInWhatsApp",
@@ -36,6 +37,7 @@ test("starts with an offer to link WhatsApp, in a locked-down window", async ({
       "setFollowed",
       "setPinned",
       "sort",
+      "unblock",
     ],
     "undefined",
     "undefined",
