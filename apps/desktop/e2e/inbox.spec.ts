@@ -92,6 +92,25 @@ test("a pinned message stays after its chat is done and erased", async ({
   await expect(messagesIn(siftara.window)).toContainText("Mum is asking");
 });
 
+test("a followed group shows everything without sorting, also after a restart", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  await list(siftara.window, "Followed groups").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(0);
+  await siftara.window.getByRole("searchbox").fill("tech");
+  await siftara.window
+    .getByRole("group", { name: "Groups to follow" })
+    .getByText("Tech Jobs")
+    .click();
+  await expect(messagesIn(siftara.window)).toHaveCount(1);
+
+  await siftara.reopen();
+  await list(siftara.window, "Followed groups").click();
+  await openChat(siftara.window, "Tech Jobs, 2 messages");
+  await expect(messagesIn(siftara.window)).toHaveCount(2);
+});
+
 test("sorts group messages by what matters to the user", async ({
   siftara,
 }) => {

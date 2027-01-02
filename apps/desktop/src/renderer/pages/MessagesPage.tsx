@@ -9,13 +9,14 @@ import {
   type DoneChange,
 } from "@/features/inbox/done-notice/DoneNotice.tsx";
 import { EmptyDone } from "@/features/inbox/empty-done/EmptyDone.tsx";
+import { GroupPicker } from "@/features/inbox/group-picker/GroupPicker.tsx";
 import { MessageList } from "@/features/inbox/message-list/MessageList.tsx";
 import { SelectionBar } from "@/features/inbox/selection/SelectionBar.tsx";
 import { useSelection } from "@/features/inbox/selection/use-selection.ts";
 import { SiftBar } from "@/features/inbox/sift-bar/SiftBar.tsx";
 import {
   alsoMarksRead,
-  isAboutGroups,
+  isSorted,
   sectionOf,
   viewText,
   type MessageView,
@@ -29,6 +30,7 @@ interface Props {
   onFind: (messageId: number) => Promise<void>;
   onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
   onPin: (messageId: number, isPinned: boolean) => void;
+  onFollow: (chatId: string, isFollowed: boolean) => Promise<void>;
   onEraseDone: () => Promise<void>;
 }
 
@@ -41,6 +43,7 @@ export function MessagesPage({
   onFind,
   onSetDone,
   onPin,
+  onFollow,
   onEraseDone,
 }: Props) {
   const [lastChange, setLastChange] = useState<DoneChange>();
@@ -107,8 +110,9 @@ export function MessagesPage({
           <EmptyDone total={section.total} onEmpty={onEraseDone} />
         )}
       </header>
-      {isAboutGroups(view) && !openChat && (
-        <SiftBar inbox={inbox} onSort={onSort} />
+      {isSorted(view) && !openChat && <SiftBar inbox={inbox} onSort={onSort} />}
+      {view === "followed" && !openChat && (
+        <GroupPicker groups={inbox.groups} onFollow={onFollow} />
       )}
       {messages.length === 0 && <p className="empty">{empty}</p>}
       {openChat || view === "pinned" ? (

@@ -9,6 +9,8 @@ export const inbox: Inbox = {
   unsorted: 2,
   lastRun: null,
   personal: empty,
+  followed: empty,
+  groups: [],
   pinned: empty,
   done: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },

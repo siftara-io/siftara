@@ -56,6 +56,9 @@ export function App() {
           onFind={(id) => window.siftara.findInWhatsApp(id)}
           onSetDone={(ids, isDone) => window.siftara.setDone(ids, isDone)}
           onPin={(id, isPinned) => void window.siftara.setPinned(id, isPinned)}
+          onFollow={(chatId, isFollowed) =>
+            window.siftara.setFollowed(chatId, isFollowed)
+          }
           onEraseDone={() => window.siftara.eraseDone()}
         />
       )}

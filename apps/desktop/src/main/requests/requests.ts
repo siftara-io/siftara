@@ -27,6 +27,9 @@ export function answerRequests(engine: Engine, pageUrl: string): void {
   answer(channels.setPinned, (messageId, isPinned) => {
     engine.setPinned(messageId, isPinned);
   });
+  answer(channels.setFollowed, (chatId, isFollowed) => {
+    engine.setFollowed(chatId, isFollowed);
+  });
   answer(channels.eraseDone, () => {
     engine.eraseDone();
   });

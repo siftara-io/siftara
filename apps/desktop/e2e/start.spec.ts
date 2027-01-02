@@ -33,6 +33,7 @@ test("starts with an offer to link WhatsApp, in a locked-down window", async ({
       "saveMarkRead",
       "saveProfile",
       "setDone",
+      "setFollowed",
       "setPinned",
       "sort",
     ],

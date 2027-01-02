@@ -31,6 +31,7 @@ const page = (
     onFind={() => Promise.resolve()}
     onSetDone={onSetDone}
     onPin={() => undefined}
+    onFollow={() => Promise.resolve()}
     onEraseDone={onEraseDone}
   />
 );

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { MessageSource } from "@siftara/core";
+import { identifierSchema, type MessageSource } from "@siftara/core";
 import type { KeyProtector } from "@siftara/secrets";
 import { createWhatsAppSource, hasSavedSession } from "@siftara/whatsapp";
 import { z } from "zod";
@@ -14,6 +14,7 @@ import { ReadMarker } from "./mark-read/read-marker.ts";
 import { markReadSettingsSchema } from "./mark-read/settings.ts";
 import { openDatabase } from "./storage/database/database.ts";
 import { ContactStore } from "./storage/contact-store/contact-store.ts";
+import { GroupStore } from "./storage/group-store/group-store.ts";
 import { MessageStore } from "./storage/message-store/message-store.ts";
 import { ProfileStore } from "./storage/profile-store.ts";
 import { ReadRequestStore } from "./storage/read-request-store.ts";
@@ -46,6 +47,7 @@ export class Engine {
   readonly #connection: Connection;
   readonly #runs: RunStore;
   readonly #profiles: ProfileStore;
+  readonly #groups: GroupStore;
   readonly #sorter: Sorter;
   readonly #readRequests: ReadRequestStore;
   readonly #readMarker: ReadMarker;
@@ -63,6 +65,7 @@ export class Engine {
     this.#contacts = new ContactStore(this.#db);
     this.#runs = new RunStore(this.#db);
     this.#profiles = new ProfileStore(this.#db);
+    this.#groups = new GroupStore(this.#db);
     this.#onInboxChange = onInboxChange;
     this.#sorter = new Sorter(this.#runs, new LocalModel(MODEL), onInboxChange);
     this.#connection = new Connection((state) => {
@@ -109,6 +112,7 @@ export class Engine {
     return readInbox(
       this.#runs,
       this.#profiles,
+      this.#groups,
       this.#readRequests.settings,
       this.#sorter.isSorting,
     );
@@ -140,6 +144,15 @@ export class Engine {
   /** Keeps a message in the list of pinned ones, even once it is done, or stops doing so. */
   setPinned(id: unknown, isPinned: unknown): void {
     this.#runs.setPinned(messageId.parse(id), z.boolean().parse(isPinned));
+    this.#onInboxChange();
+  }
+
+  /** Shows everything from a group without sorting it, or stops doing so. */
+  setFollowed(chatId: unknown, isFollowed: unknown): void {
+    this.#groups.setFollowed(
+      identifierSchema.parse(chatId),
+      z.boolean().parse(isFollowed),
+    );
     this.#onInboxChange();
   }
 
