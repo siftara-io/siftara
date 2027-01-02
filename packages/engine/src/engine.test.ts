@@ -45,6 +45,16 @@ test("contacts nobody when no account was ever linked", async () => {
     expect(() => {
       engine.setPinned(id, isPinned);
     }).toThrow();
+  for (const [chatId, isFollowed] of [
+    ["", true],
+    [1, true],
+    ["family@example", "yes"],
+  ])
+    expect(() => {
+      engine.setFollowed(chatId, isFollowed);
+    }).toThrow();
+  engine.setFollowed("unknown@example", true);
+  expect(engine.inbox.groups).toEqual([]);
   expect(() => {
     engine.saveMarkRead({ personal: true });
   }).toThrow();

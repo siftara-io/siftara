@@ -7,6 +7,7 @@ import type {
 
 export type {
   ConnectionState,
+  GroupChoice,
   Inbox,
   InboxMessage,
   InboxSection,
@@ -33,6 +34,8 @@ export interface WindowApi {
   setDone(messageIds: readonly number[], isDone: boolean): Promise<void>;
   /** Keeps a message in the list of pinned ones, or stops doing so. */
   setPinned(messageId: number, isPinned: boolean): Promise<void>;
+  /** Shows everything from a group without sorting it, or stops doing so. */
+  setFollowed(chatId: string, isFollowed: boolean): Promise<void>;
   /** Erases the done messages from this Mac for good. It changes nothing in WhatsApp. */
   eraseDone(): Promise<void>;
   /** Whether marking as done also marks as read in WhatsApp. */
@@ -52,6 +55,7 @@ export const channels = {
   findInWhatsApp: "siftara:find-in-whatsapp",
   setDone: "siftara:set-done",
   setPinned: "siftara:set-pinned",
+  setFollowed: "siftara:set-followed",
   eraseDone: "siftara:erase-done",
   saveMarkRead: "siftara:save-mark-read",
   inboxChanged: "siftara:inbox-changed",

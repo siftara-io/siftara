@@ -102,6 +102,17 @@ test("passes every action on to the engine", async () => {
   expect(siftara.api.saveProfile).toHaveBeenCalledWith(inbox.profile);
 });
 
+test("follows a group that the user picks", async () => {
+  const group = { chatId: "jobs", name: "Tech Jobs", isFollowed: false };
+  siftara.answers.inbox = { ...inbox, groups: [group] };
+  render(<App />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: /^Followed groups/ }),
+  );
+  await userEvent.click(screen.getByRole("checkbox", { name: "Tech Jobs" }));
+  expect(siftara.api.setFollowed).toHaveBeenCalledWith("jobs", true);
+});
+
 test("empties the list of done messages", async () => {
   siftara.answers.inbox = { ...inbox, done: { total: 1, messages: [message] } };
   render(<App />);

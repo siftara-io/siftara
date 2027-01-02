@@ -1,6 +1,6 @@
 # 3. Sorting messages
 
-At 08:00, 13:00 and 19:00 Kampala time, Siftara sorts every new group message. Personal messages are not sorted: they were sent to you, so the inbox always shows them all.
+At 08:00, 13:00 and 19:00 Kampala time, Siftara sorts every new group message. Personal messages are not sorted: they were sent to you, so the inbox always shows them all. Groups you [follow](4-the-inbox.md) are not sorted either: you asked to see everything.
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ Every label comes with a short reason.
 
 ## How it decides
 
-**Rules come first.** Some cases need no AI: chats you chose to ignore, chats you always want, direct mentions and replies to you.
+**Rules come first.** Some cases need no AI: chats you chose to ignore, direct mentions and replies to you.
 
 **The model handles the rest.** It sees a few surrounding messages, so it can recognise "can the engineer in the family help?" as being about you. It also uses your stated preferences and past corrections.
 

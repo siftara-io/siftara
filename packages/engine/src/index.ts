@@ -1,6 +1,11 @@
 export type { ConnectionState } from "./collect/connection.ts";
 export { Engine } from "./engine.ts";
-export type { Inbox, InboxMessage, InboxSection } from "./inbox/inbox.ts";
+export type {
+  GroupChoice,
+  Inbox,
+  InboxMessage,
+  InboxSection,
+} from "./inbox/inbox.ts";
 export type { UserProfile } from "./classify/input.ts";
 export type { MarkReadSettings } from "./mark-read/settings.ts";
 export { WHATSAPP_APP } from "./inbox/whatsapp-link.ts";

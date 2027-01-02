@@ -3,6 +3,7 @@ import type { UserProfile } from "../classify/input.ts";
 import type { MarkReadSettings } from "../mark-read/settings.ts";
 import { readableText } from "./readable-text.ts";
 import type { ProfileStore } from "../storage/profile-store.ts";
+import type { Group, GroupStore } from "../storage/group-store/group-store.ts";
 import type {
   FinishedRun,
   RunStore,
@@ -14,6 +15,8 @@ import { opensChat } from "./whatsapp-link.ts";
 /** In each list. The window shows them by chat, so even this many stay easy to read. */
 export const MOST_SHOWN = 500;
 
+const UNNAMED_GROUP = "Unnamed group";
+
 export interface InboxMessage {
   id: number;
   /** Only to tell chats apart, because two can have the same name. Not to be shown. */
@@ -24,13 +27,18 @@ export interface InboxMessage {
   sender: string | null;
   sentAt: number;
   text: string;
-  /** Null for personal messages, which are never sorted, and once a message is done. */
+  /** Null for personal messages and followed groups, which are never sorted, and once a message is done. */
   why: { category: Category; reason: string } | null;
   /** Whether WhatsApp can open this very chat, and not only its app. */
   opensChat: boolean;
   /** Whether it has words that WhatsApp's search can find. */
   canBeFound: boolean;
   isPinned: boolean;
+}
+
+/** A group the user can choose to follow. */
+export interface GroupChoice extends Group {
+  name: string;
 }
 
 export interface InboxSection {
@@ -47,7 +55,11 @@ export interface Inbox {
   lastRun: FinishedRun | null;
   /** Everything other people sent in private chats. */
   personal: InboxSection;
-  /** Group messages, by the label they were given. */
+  /** Everything from the groups the user follows. It is never sorted. */
+  followed: InboxSection;
+  /** By name. */
+  groups: readonly GroupChoice[];
+  /** Other group messages, by the label they were given. */
   sections: Record<Label, InboxSection>;
   /** What the user wants to keep at hand, done or not. */
   pinned: InboxSection;
@@ -58,6 +70,7 @@ export interface Inbox {
 export function readInbox(
   runs: RunStore,
   profiles: ProfileStore,
+  groups: GroupStore,
   markRead: MarkReadSettings,
   isSorting: boolean,
 ): Inbox {
@@ -77,6 +90,13 @@ export function readInbox(
       total: runs.countPersonal(),
       messages: runs.personal(MOST_SHOWN).map(withoutReason),
     },
+    followed: {
+      total: runs.countFollowed(),
+      messages: runs.followed(MOST_SHOWN).map(withoutReason),
+    },
+    groups: groups
+      .all()
+      .map((group) => ({ ...group, name: group.name ?? UNNAMED_GROUP })),
     pinned: {
       total: runs.countPinned(),
       messages: runs.pinned(MOST_SHOWN).map(withoutReason),
@@ -103,7 +123,7 @@ function toInboxMessage(
   return {
     id,
     chatId: chat.chatId,
-    chat: chat.name ?? (isGroup ? "Unnamed group" : "Unknown sender"),
+    chat: chat.name ?? (isGroup ? UNNAMED_GROUP : "Unknown sender"),
     isGroup,
     sender: isGroup ? message.senderName : null,
     sentAt: message.sentAt,

@@ -1,11 +1,12 @@
 import type { Inbox, InboxSection } from "@shared/window-api.ts";
 
-type GroupView = keyof Inbox["sections"];
+type SortedView = keyof Inbox["sections"];
 
 /** What the main part of the window can show, in the order of the menu. */
 export const messageViews = [
   "pinned",
   "personal",
+  "followed",
   "relevant",
   "uncertain",
   "low-priority",
@@ -27,6 +28,11 @@ export const viewText: Record<
     title: "Personal",
     about: "Everything people sent to you directly.",
     empty: "Nothing to deal with. New ones appear as soon as they arrive.",
+  },
+  followed: {
+    title: "Followed groups",
+    about: "Everything from the groups you choose, as soon as it arrives.",
+    empty: "Nothing to deal with from the groups you follow.",
   },
   relevant: {
     title: "Relevant",
@@ -51,11 +57,12 @@ export const viewText: Record<
 };
 
 export function sectionOf(inbox: Inbox, view: MessageView): InboxSection {
-  return isAboutGroups(view) ? inbox.sections[view] : inbox[view];
+  return isSorted(view) ? inbox.sections[view] : inbox[view];
 }
 
-export function isAboutGroups(view: MessageView): view is GroupView {
-  return view !== "pinned" && view !== "personal" && view !== "done";
+/** Whether these are group messages that Siftara sorts. */
+export function isSorted(view: MessageView): view is SortedView {
+  return view === "relevant" || view === "uncertain" || view === "low-priority";
 }
 
 /** Whether marking a message in this list as done also marks it as read in WhatsApp. */
@@ -63,13 +70,15 @@ export function alsoMarksRead(
   { markRead }: Pick<Inbox, "markRead">,
   view: MessageView,
 ): boolean {
-  return isAboutGroups(view) ? markRead.groups : markRead.personal;
+  return isSorted(view) || view === "followed"
+    ? markRead.groups
+    : markRead.personal;
 }
 
-/** Groups cannot be sorted before this is known. Personal messages need no sorting. */
+/** Groups cannot be sorted before this is known. Personal messages and followed groups need no sorting. */
 export function needsProfile(
   view: MessageView,
   profile: Inbox["profile"],
 ): boolean {
-  return isAboutGroups(view) && !profile;
+  return isSorted(view) && !profile;
 }

@@ -10,6 +10,7 @@ import {
 } from "@siftara/core";
 import { inTransaction } from "@siftara/sqlite";
 import { savedName } from "./contact-store/contact-store.ts";
+import { IS_FOLLOWED } from "./group-store/group-store.ts";
 import { toChat, toMessage, type Row } from "./rows.ts";
 
 export type RunError = "model-unavailable" | "failed";
@@ -47,21 +48,27 @@ const SAVED = `messages.*, ${SENDER_NAME}, type, phone, coalesce(
 ) AS name`;
 const NEWEST_FIRST = "ORDER BY sent_at DESC, messages.id DESC";
 
-/** Private chats are always shown, so only groups are sorted. */
+/** Private chats are always shown, so only groups are sorted. Followed groups have their own list. */
 const PERSONAL = `${MESSAGES}
   WHERE type = 'private' AND from_me = 0 AND done_at IS NULL`;
 
 /** The user's own messages are never sorted, only used to understand the others. */
 const UNSORTED = `${MESSAGES}
-  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL AND NOT EXISTS (
-    SELECT 1 FROM classifications WHERE message_id = messages.id
-  )`;
+  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL
+    AND NOT ${IS_FOLLOWED} AND NOT EXISTS (
+      SELECT 1 FROM classifications WHERE message_id = messages.id
+    )`;
+
+/** Everything from the groups the user follows, with or without a label. */
+const FOLLOWED = `${MESSAGES}
+  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL AND ${IS_FOLLOWED}`;
 
 /** Earlier versions also labelled private messages. */
 const LABELLED = `classifications
   JOIN messages ON messages.id = message_id
   JOIN chats USING (source, chat_id)
-  WHERE type = 'group' AND label = ? AND done_at IS NULL`;
+  WHERE type = 'group' AND label = ? AND done_at IS NULL
+    AND NOT ${IS_FOLLOWED}`;
 
 /** Pinned ones are kept out, so that emptying this list never takes them. */
 const DONE = `${MESSAGES}
@@ -264,6 +271,18 @@ export class RunStore {
   personal(limit: number): SavedMessage[] {
     return this.#db
       .prepare(`SELECT ${SAVED} FROM ${PERSONAL} ${NEWEST_FIRST} LIMIT ?`)
+      .all(limit)
+      .map(toSaved);
+  }
+
+  countFollowed(): number {
+    return this.#count(FOLLOWED);
+  }
+
+  /** Newest first. */
+  followed(limit: number): SavedMessage[] {
+    return this.#db
+      .prepare(`SELECT ${SAVED} FROM ${FOLLOWED} ${NEWEST_FIRST} LIMIT ?`)
       .all(limit)
       .map(toSaved);
   }

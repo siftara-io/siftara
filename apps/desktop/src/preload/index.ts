@@ -34,6 +34,12 @@ const api: WindowApi = {
       messageId,
       isPinned,
     ) as Promise<void>,
+  setFollowed: (chatId, isFollowed) =>
+    ipcRenderer.invoke(
+      channels.setFollowed,
+      chatId,
+      isFollowed,
+    ) as Promise<void>,
   eraseDone: () => ipcRenderer.invoke(channels.eraseDone) as Promise<void>,
   saveMarkRead: (settings) =>
     ipcRenderer.invoke(channels.saveMarkRead, settings) as Promise<void>,

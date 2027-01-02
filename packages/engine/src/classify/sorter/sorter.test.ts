@@ -9,6 +9,7 @@ import { inputWith, messageWith } from "../testing.ts";
 import { readInbox } from "../../inbox/inbox.ts";
 import { Sorter } from "./sorter.ts";
 import { openDatabase } from "../../storage/database/database.ts";
+import { GroupStore } from "../../storage/group-store/group-store.ts";
 import { MessageStore } from "../../storage/message-store/message-store.ts";
 import { ProfileStore } from "../../storage/profile-store.ts";
 import { RunStore } from "../../storage/run-store.ts";
@@ -52,6 +53,7 @@ const inbox = () =>
   readInbox(
     runs,
     new ProfileStore(db),
+    new GroupStore(db),
     { personal: true, groups: true },
     false,
   );
@@ -269,6 +271,38 @@ test("erasing leaves nothing of the done messages, and they never return", async
   expect([unsorted, done.total]).toEqual([0, 0]);
   expect(sections.relevant.messages.map(({ text }) => text)).toEqual(["Kept"]);
   expect(runs.messagesBefore(2, 5)).toEqual([]);
+});
+
+test("a followed group shows everything at once, and is not sorted", async () => {
+  const groups = new GroupStore(db);
+  save("Sorted before", 1);
+  await sorterWith(() => Promise.resolve(answer("low-priority"))).run(user);
+  groups.setFollowed(chat.chatId, true);
+  save("Just arrived", 2);
+  save("My own", 3, { fromMe: true });
+  const ask = vi.fn(() => Promise.resolve(answer("relevant")));
+  await sorterWith(ask).run(user);
+  expect(ask).not.toHaveBeenCalled();
+  expect(inbox()).toMatchObject({
+    unsorted: 0,
+    followed: {
+      total: 2,
+      messages: [
+        { text: "Just arrived", why: null },
+        { text: "Sorted before" },
+      ],
+    },
+    groups: [{ chatId: chat.chatId, name: "Family Group", isFollowed: true }],
+  });
+  expect(inbox().sections["low-priority"]).toEqual({ total: 0, messages: [] });
+
+  runs.setDone([inbox().followed.messages[0]?.id ?? 0], true);
+  expect(inbox().followed.total).toBe(1);
+  expect(inbox().done.total).toBe(1);
+
+  groups.setFollowed(chat.chatId, false);
+  expect(inbox().followed.total).toBe(0);
+  expect(inbox().sections["low-priority"].total).toBe(1);
 });
 
 test("a pinned message stays, even when it is done and that list is emptied", () => {

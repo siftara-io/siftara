@@ -11,6 +11,7 @@
   --water: light-dark(#2f8fa8, #5cc0d8);
   --silt: light-dark(#a3b4b8, #56717a);
   --coral: light-dark(#e2604b, #ff8a75);
+  --leaf: light-dark(#3f9468, #6fcf9b);
   --glow-water: light-dark(#a9dbe6, #14505f);
   --glow-gold: light-dark(#ffe1a0, #4a3c14);
   --shadow: light-dark(#17424d2e, #0008);
@@ -31,6 +32,10 @@
 
 .personal {
   background: var(--coral);
+}
+
+.followed {
+  background: var(--leaf);
 }
 
 .relevant {
