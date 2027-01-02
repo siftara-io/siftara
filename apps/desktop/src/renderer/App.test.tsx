@@ -113,6 +113,21 @@ test("follows a group that the user picks", async () => {
   expect(siftara.api.setFollowed).toHaveBeenCalledWith("jobs", true);
 });
 
+test("blocks the sender of a message, and unblocks from the settings", async () => {
+  siftara.answers.inbox = {
+    ...inbox,
+    personal: { total: 1, messages: [message] },
+    blocked: [{ id: 5, name: "Peter" }],
+  };
+  render(<App />);
+  for (const name of [/^Open: /, "Block Aunt Rose", "Block"])
+    await userEvent.click(await screen.findByRole("button", { name }));
+  expect(siftara.api.blockSender).toHaveBeenCalledWith(1);
+  for (const name of ["Settings", "Unblock Peter"])
+    await userEvent.click(screen.getByRole("button", { name }));
+  expect(siftara.api.unblock).toHaveBeenCalledWith(5);
+});
+
 test("empties the list of done messages", async () => {
   siftara.answers.inbox = { ...inbox, done: { total: 1, messages: [message] } };
   render(<App />);

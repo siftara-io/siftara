@@ -9,6 +9,7 @@ import { inputWith, messageWith } from "../testing.ts";
 import { readInbox } from "../../inbox/inbox.ts";
 import { Sorter } from "./sorter.ts";
 import { openDatabase } from "../../storage/database/database.ts";
+import { BlockStore } from "../../storage/block-store/block-store.ts";
 import { GroupStore } from "../../storage/group-store/group-store.ts";
 import { MessageStore } from "../../storage/message-store/message-store.ts";
 import { ProfileStore } from "../../storage/profile-store.ts";
@@ -54,6 +55,7 @@ const inbox = () =>
     runs,
     new ProfileStore(db),
     new GroupStore(db),
+    new BlockStore(db),
     { personal: true, groups: true },
     false,
   );
@@ -303,6 +305,21 @@ test("a followed group shows everything at once, and is not sorted", async () =>
   groups.setFollowed(chat.chatId, false);
   expect(inbox().followed.total).toBe(0);
   expect(inbox().sections["low-priority"].total).toBe(1);
+});
+
+test("a sender can be blocked only when it is known who it is", () => {
+  const ref = save("Known", 2);
+  messages.save(
+    messageWith("Unknown", {
+      sentAt: 1,
+      ref: { ...ref, senderId: chat.chatId, messageId: "Unknown" },
+    }),
+    chat,
+  );
+  new GroupStore(db).setFollowed(chat.chatId, true);
+  expect(
+    inbox().followed.messages.map(({ canBlockSender }) => canBlockSender),
+  ).toEqual([true, false]);
 });
 
 test("a pinned message stays, even when it is done and that list is emptied", () => {

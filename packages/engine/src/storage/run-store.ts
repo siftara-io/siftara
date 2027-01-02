@@ -9,6 +9,7 @@ import {
   type Message,
 } from "@siftara/core";
 import { inTransaction } from "@siftara/sqlite";
+import { IS_BLOCKED } from "./block-store/block-store.ts";
 import { savedName } from "./contact-store/contact-store.ts";
 import { IS_FOLLOWED } from "./group-store/group-store.ts";
 import { toChat, toMessage, type Row } from "./rows.ts";
@@ -48,26 +49,29 @@ const SAVED = `messages.*, ${SENDER_NAME}, type, phone, coalesce(
 ) AS name`;
 const NEWEST_FIRST = "ORDER BY sent_at DESC, messages.id DESC";
 
+/** What belongs in the lists: sent by others, not blocked, and not dealt with yet. */
+const WAITING = `from_me = 0 AND done_at IS NULL AND NOT ${IS_BLOCKED}`;
+
 /** Private chats are always shown, so only groups are sorted. Followed groups have their own list. */
 const PERSONAL = `${MESSAGES}
-  WHERE type = 'private' AND from_me = 0 AND done_at IS NULL`;
+  WHERE type = 'private' AND ${WAITING}`;
 
 /** The user's own messages are never sorted, only used to understand the others. */
 const UNSORTED = `${MESSAGES}
-  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL
+  WHERE type = 'group' AND ${WAITING}
     AND NOT ${IS_FOLLOWED} AND NOT EXISTS (
       SELECT 1 FROM classifications WHERE message_id = messages.id
     )`;
 
 /** Everything from the groups the user follows, with or without a label. */
 const FOLLOWED = `${MESSAGES}
-  WHERE type = 'group' AND from_me = 0 AND done_at IS NULL AND ${IS_FOLLOWED}`;
+  WHERE type = 'group' AND ${WAITING} AND ${IS_FOLLOWED}`;
 
 /** Earlier versions also labelled private messages. */
 const LABELLED = `classifications
   JOIN messages ON messages.id = message_id
   JOIN chats USING (source, chat_id)
-  WHERE type = 'group' AND label = ? AND done_at IS NULL
+  WHERE type = 'group' AND label = ? AND ${WAITING}
     AND NOT ${IS_FOLLOWED}`;
 
 /** Pinned ones are kept out, so that emptying this list never takes them. */
@@ -139,13 +143,14 @@ export class RunStore {
     return row && toSaved(row);
   }
 
-  /** The messages just before this one in its chat, oldest first. */
+  /** The messages just before this one in its chat, oldest first. Without those of blocked people. */
   messagesBefore(id: number, count: number): Message[] {
     return this.#db
       .prepare(
         `SELECT messages.*, ${SENDER_NAME} FROM messages
          JOIN messages AS this USING (source, chat_id)
          WHERE this.id = ? AND messages.is_erased = 0
+           AND NOT ${IS_BLOCKED}
            AND (messages.sent_at, messages.id) < (this.sent_at, this.id)
          ORDER BY messages.sent_at DESC, messages.id DESC LIMIT ?`,
       )

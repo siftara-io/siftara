@@ -11,6 +11,7 @@ export const inbox: Inbox = {
   personal: empty,
   followed: empty,
   groups: [],
+  blocked: [],
   pinned: empty,
   done: empty,
   sections: { relevant: empty, uncertain: empty, "low-priority": empty },
@@ -28,4 +29,5 @@ export const message: InboxMessage = {
   opensChat: false,
   canBeFound: true,
   isPinned: false,
+  canBlockSender: true,
 };

@@ -1,5 +1,6 @@
 export type { ConnectionState } from "./collect/connection.ts";
 export { Engine } from "./engine.ts";
+export type { BlockedPerson } from "./storage/block-store/block-store.ts";
 export type {
   GroupChoice,
   Inbox,

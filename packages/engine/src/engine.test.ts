@@ -29,8 +29,16 @@ test("contacts nobody when no account was ever linked", async () => {
   }).toThrow();
   for (const id of [1, "1", "whatsapp://send?phone=1"]) {
     expect(() => engine.linkTo(id)).toThrow();
+    expect(() => {
+      engine.blockSender(id);
+    }).toThrow();
     expect(() => engine.searchPhraseOf(id)).toThrow();
   }
+  expect(() => {
+    engine.unblock("1");
+  }).toThrow();
+  engine.unblock(1);
+  expect(engine.inbox.blocked).toEqual([]);
   for (const ids of [1, [], ["1"], [0], Array(501).fill(1)])
     expect(() => {
       engine.setDone(ids, true);

@@ -40,6 +40,10 @@ const api: WindowApi = {
       chatId,
       isFollowed,
     ) as Promise<void>,
+  blockSender: (messageId) =>
+    ipcRenderer.invoke(channels.blockSender, messageId) as Promise<void>,
+  unblock: (personId) =>
+    ipcRenderer.invoke(channels.unblock, personId) as Promise<void>,
   eraseDone: () => ipcRenderer.invoke(channels.eraseDone) as Promise<void>,
   saveMarkRead: (settings) =>
     ipcRenderer.invoke(channels.saveMarkRead, settings) as Promise<void>,

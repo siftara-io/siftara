@@ -40,6 +40,8 @@ export function App() {
       {view === "settings" ? (
         <SettingsPage
           markRead={inbox.markRead}
+          blocked={inbox.blocked}
+          onUnblock={(id) => window.siftara.unblock(id)}
           onSaveMarkRead={(changed) => window.siftara.saveMarkRead(changed)}
         />
       ) : view === "profile" || needsProfile(view, profile) ? (
@@ -56,6 +58,7 @@ export function App() {
           onFind={(id) => window.siftara.findInWhatsApp(id)}
           onSetDone={(ids, isDone) => window.siftara.setDone(ids, isDone)}
           onPin={(id, isPinned) => void window.siftara.setPinned(id, isPinned)}
+          onBlock={(id) => window.siftara.blockSender(id)}
           onFollow={(chatId, isFollowed) =>
             window.siftara.setFollowed(chatId, isFollowed)
           }

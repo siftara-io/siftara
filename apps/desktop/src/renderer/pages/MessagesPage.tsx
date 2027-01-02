@@ -30,6 +30,7 @@ interface Props {
   onFind: (messageId: number) => Promise<void>;
   onSetDone: (messageIds: readonly number[], isDone: boolean) => Promise<void>;
   onPin: (messageId: number, isPinned: boolean) => void;
+  onBlock: (messageId: number) => Promise<void>;
   onFollow: (chatId: string, isFollowed: boolean) => Promise<void>;
   onEraseDone: () => Promise<void>;
 }
@@ -43,6 +44,7 @@ export function MessagesPage({
   onFind,
   onSetDone,
   onPin,
+  onBlock,
   onFollow,
   onEraseDone,
 }: Props) {
@@ -121,6 +123,7 @@ export function MessagesPage({
           onOpen={onOpen}
           onFind={onFind}
           onPin={onPin}
+          onBlock={onBlock}
           showsChat={!openChat}
           {...actions}
         />

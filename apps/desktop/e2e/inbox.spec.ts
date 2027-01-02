@@ -111,6 +111,30 @@ test("a followed group shows everything without sorting, also after a restart", 
   await expect(messagesIn(siftara.window)).toHaveCount(2);
 });
 
+test("a blocked person stays hidden after a restart, until unblocked", async ({
+  siftara,
+}) => {
+  await siftara.openWithMessages();
+  await list(siftara.window, "Personal").click();
+  await openChat(siftara.window, "Grace");
+  await siftara.window
+    .getByRole("button", { name: "Block Grace" })
+    .first()
+    .click();
+  await siftara.window
+    .getByRole("button", { name: "Block", exact: true })
+    .click();
+  await expect(messagesIn(siftara.window)).toHaveCount(0);
+
+  await siftara.reopen();
+  await list(siftara.window, "Personal").click();
+  await expect(messagesIn(siftara.window)).toHaveCount(0);
+  await list(siftara.window, "Settings").click();
+  await siftara.window.getByRole("button", { name: "Unblock Grace" }).click();
+  await list(siftara.window, "Personal").click();
+  await openChat(siftara.window, "Grace, 2 messages");
+});
+
 test("sorts group messages by what matters to the user", async ({
   siftara,
 }) => {

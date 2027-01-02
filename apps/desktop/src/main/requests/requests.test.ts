@@ -61,6 +61,8 @@ test("answers every request, and lets only the engine choose what is opened or c
     setDone: vi.fn(),
     setPinned: vi.fn(),
     setFollowed: vi.fn(),
+    blockSender: vi.fn(),
+    unblock: vi.fn(),
     eraseDone: vi.fn(),
     saveMarkRead: vi.fn(),
     linkTo: (id: unknown) => `whatsapp://example/${String(id)}`,
@@ -89,6 +91,10 @@ test("answers every request, and lets only the engine choose what is opened or c
   expect(engine.setPinned).toHaveBeenCalledWith(1, true);
   await ask(channels.setFollowed, "family@example", true);
   expect(engine.setFollowed).toHaveBeenCalledWith("family@example", true);
+  await ask(channels.blockSender, 1);
+  expect(engine.blockSender).toHaveBeenCalledWith(1);
+  await ask(channels.unblock, 2);
+  expect(engine.unblock).toHaveBeenCalledWith(2);
   await ask(channels.eraseDone);
   expect(engine.eraseDone).toHaveBeenCalledOnce();
   await ask(channels.saveMarkRead, "settings");

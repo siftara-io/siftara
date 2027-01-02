@@ -6,6 +6,7 @@ import type {
 } from "@siftara/engine";
 
 export type {
+  BlockedPerson,
   ConnectionState,
   GroupChoice,
   Inbox,
@@ -36,6 +37,9 @@ export interface WindowApi {
   setPinned(messageId: number, isPinned: boolean): Promise<void>;
   /** Shows everything from a group without sorting it, or stops doing so. */
   setFollowed(chatId: string, isFollowed: boolean): Promise<void>;
+  /** Hides everything from the sender of this message, in Siftara only. */
+  blockSender(messageId: number): Promise<void>;
+  unblock(personId: number): Promise<void>;
   /** Erases the done messages from this Mac for good. It changes nothing in WhatsApp. */
   eraseDone(): Promise<void>;
   /** Whether marking as done also marks as read in WhatsApp. */
@@ -56,6 +60,8 @@ export const channels = {
   setDone: "siftara:set-done",
   setPinned: "siftara:set-pinned",
   setFollowed: "siftara:set-followed",
+  blockSender: "siftara:block-sender",
+  unblock: "siftara:unblock",
   eraseDone: "siftara:erase-done",
   saveMarkRead: "siftara:save-mark-read",
   inboxChanged: "siftara:inbox-changed",

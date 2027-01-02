@@ -6,6 +6,7 @@
 | Read the names in your WhatsApp contacts  | Yes, and it never changes them                      |
 | Sort messages                             | Yes, with a model on your computer                  |
 | Mark messages as read                     | Only the ones you mark as done. You can turn it off |
+| Block people                              | Only in Siftara, never in WhatsApp                  |
 | Send, reply, forward, react or delete     | Never                                               |
 | Open WhatsApp's own app                   | Only when you click a message                       |
 | Copy words from a message                 | Only when you click to find it                      |
